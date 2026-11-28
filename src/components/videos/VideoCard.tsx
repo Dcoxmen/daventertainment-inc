@@ -144,6 +144,88 @@ function ClipPlayer({ video, src }: { video: Video; src: string }) {
   );
 }
 
+/** Poster with a gold play button and the running time, shown until the first play. */
+function PosterButton({
+  video,
+  note,
+  onClick,
+  onWarm,
+}: {
+  video: Video;
+  note?: string;
+  onClick: () => void;
+  onWarm?: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      onPointerEnter={onWarm}
+      onFocus={onWarm}
+      aria-label={`Play video: ${video.title} (${clock(video.seconds)})`}
+      className="group/play absolute inset-0 cursor-pointer"
+    >
+      <Image
+        src={video.poster}
+        alt=""
+        fill
+        sizes={SIZES}
+        className="object-cover transition-transform duration-700 group-hover/play:scale-[1.03]"
+      />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+      <span className="absolute top-1/2 left-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary text-on-primary shadow-[0_0_40px_rgba(212,176,106,0.45)] transition-transform duration-300 group-hover/play:scale-110 group-focus-visible/play:scale-110">
+        <PlayIcon className="ml-1 h-6 w-6" />
+      </span>
+      <span className="absolute right-3 bottom-3 rounded-md bg-black/70 px-2 py-0.5 font-code-label text-[12px] text-white">
+        {clock(video.seconds)}
+      </span>
+      {note && (
+        <span className="absolute bottom-3 left-3 font-code-label text-[12px] text-white/80">{note}</span>
+      )}
+    </button>
+  );
+}
+
+/**
+ * Video with sound, hosted on this site: the poster until clicked, then the
+ * browser's own player. Nothing downloads before the click. While it plays the
+ * radio and any other video stop; when it ends the radio comes back.
+ */
+function SoundPlayer({ video, src }: { video: Video; src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);
+  // The poster button stays on top until the first frame plays, so the <video>
+  // needs no poster of its own (that would download a second, full-size copy).
+  const [showing, setShowing] = useState(false);
+  const id = `file-${video.slug}`;
+
+  useEffect(() => () => release(id), [id]);
+
+  const start = () => {
+    setStarted(true);
+    ref.current?.play().catch(() => {}); // inside the click, so phones allow sound
+  };
+
+  return (
+    <>
+      <video
+        ref={ref}
+        src={src}
+        controls={started}
+        playsInline
+        preload="none"
+        aria-label={video.title}
+        onPlaying={() => setShowing(true)}
+        onPlay={() => claim({ id, sound: true, video: true, stop: () => ref.current?.pause() })}
+        onPause={() => release(id)}
+        onEnded={() => release(id, { finished: true })}
+        className="absolute inset-0 h-full w-full bg-black object-contain"
+      />
+      {!showing && <PosterButton video={video} onClick={start} />}
+    </>
+  );
+}
+
 /**
  * YouTube video behind a facade: the local poster and a play button. The
  * YouTube player (about 1 MB of script plus cookies) loads only on click.
@@ -245,34 +327,7 @@ function YouTubePlayer({ video, id }: { video: Video; id: string }) {
     );
   }
 
-  return (
-    <button
-      type="button"
-      onClick={start}
-      onPointerEnter={warm}
-      onFocus={warm}
-      aria-label={`Play video: ${video.title} (${clock(video.seconds)})`}
-      className="group/play absolute inset-0 cursor-pointer"
-    >
-      <Image
-        src={video.poster}
-        alt=""
-        fill
-        sizes={SIZES}
-        className="object-cover transition-transform duration-700 group-hover/play:scale-[1.03]"
-      />
-      <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-      <span className="absolute top-1/2 left-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary text-on-primary shadow-[0_0_40px_rgba(212,176,106,0.45)] transition-transform duration-300 group-hover/play:scale-110 group-focus-visible/play:scale-110">
-        <PlayIcon className="ml-1 h-6 w-6" />
-      </span>
-      <span className="absolute right-3 bottom-3 rounded-md bg-black/70 px-2 py-0.5 font-code-label text-[12px] text-white">
-        {clock(video.seconds)}
-      </span>
-      <span className="absolute bottom-3 left-3 font-code-label text-[12px] text-white/80">
-        Plays on YouTube
-      </span>
-    </button>
-  );
+  return <PosterButton video={video} note="Plays on YouTube" onClick={start} onWarm={warm} />;
 }
 
 export default function VideoCard({ video }: { video: Video }) {
@@ -283,7 +338,11 @@ export default function VideoCard({ video }: { video: Video }) {
     <article className="glass-card overflow-hidden rounded-xl">
       <div className="relative aspect-video bg-surface-container-low">
         {source.type === "file" ? (
-          <ClipPlayer video={video} src={source.src} />
+          source.sound ? (
+            <SoundPlayer video={video} src={source.src} />
+          ) : (
+            <ClipPlayer video={video} src={source.src} />
+          )
         ) : (
           <YouTubePlayer video={video} id={source.id} />
         )}

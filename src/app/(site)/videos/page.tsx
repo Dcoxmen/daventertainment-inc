@@ -23,7 +23,7 @@ const videoSchema = (v: Video) => ({
   uploadDate: v.uploadDate,
   duration: isoDuration(v.seconds),
   ...(v.source.type === "file"
-    ? { contentUrl: v.source.src }
+    ? { contentUrl: v.source.src.startsWith("/") ? `${SITE}${v.source.src}` : v.source.src }
     : { embedUrl: `https://www.youtube.com/embed/${v.source.id}` }),
 });
 

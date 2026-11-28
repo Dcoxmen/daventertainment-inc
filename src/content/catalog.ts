@@ -22,8 +22,9 @@ export const ART: CatalogItem[] = [
   { title: "Tokyo Rooftop, Neon City", src: "/art/tokyo-rooftop-guy-neon-city.webp" },
   { title: "Venice Beach Twilight Guitar", src: "/art/venice-beach-twilight-guitar.webp" },
 ];
-// Two kinds of source: an MP4 file (short, silent clips that play inline on a
-// loop) or a YouTube video (loads the YouTube player only when clicked).
+// Two kinds of source: an MP4 file or a YouTube video (loads the YouTube player
+// only when clicked). A silent MP4 plays inline on a loop; one with `sound`
+// waits for a click and then plays with the browser's controls.
 // Posters live in public/videos/ so the page contacts no other site until play.
 export type Video = {
   slug: string;
@@ -33,11 +34,47 @@ export type Video = {
   poster: string;
   seconds: number;
   uploadDate: string; // ISO date, for VideoObject JSON-LD
-  source: { type: "file"; src: string } | { type: "youtube"; id: string };
+  source: { type: "file"; src: string; sound?: boolean } | { type: "youtube"; id: string };
   link?: { label: string; href: string };
 };
 
 export const VIDEOS: Video[] = [
+  {
+    slug: "pagescore-brand-film",
+    title: "PageScore: Get Found by AI Search",
+    kind: "Product promo",
+    description:
+      "A 42-second promo for PageScore. A client asks why they don't show up when people ask ChatGPT, and PageScore answers with 24 checks across five categories, a white-label report for every client, and score tracking over time.",
+    poster: "/videos/pagescore-brand-film-poster.webp",
+    seconds: 42,
+    uploadDate: "2026-11-14",
+    source: { type: "file", src: "/videos/pagescore-brand-film.mp4", sound: true },
+    link: { label: "About PageScore", href: "/work/pagescore" },
+  },
+  {
+    slug: "pagescore-agency-walkthrough",
+    title: "PageScore Agency Plan: Audits, Tracking and White-Label Reports",
+    kind: "App walkthrough",
+    description:
+      "A tour of PageScore's Agency plan: run an audit, share a client link, download a PDF report with your own logo and colors, follow each page's score in Page Tracker, and find every past audit in one history table.",
+    poster: "/videos/pagescore-agency-walkthrough-poster.webp",
+    seconds: 190,
+    uploadDate: "2026-11-15",
+    source: { type: "file", src: "/videos/pagescore-agency-walkthrough.mp4", sound: true },
+    link: { label: "About PageScore", href: "/work/pagescore" },
+  },
+  {
+    slug: "bundle-builder-walkthrough",
+    title: "Bundle Builder: The Right Case, Mount and Accessories in 5 Steps",
+    kind: "App walkthrough",
+    description:
+      "A walkthrough of Bundle Builder, the AI shopping assistant I built for The Joy Factory. Pick a device, choose the features that matter, say where it will be used, then review a recommended bundle with pricing and a plain explanation of why it fits.",
+    poster: "/videos/bundle-builder-walkthrough-poster.webp",
+    seconds: 137,
+    uploadDate: "2026-11-10",
+    source: { type: "file", src: "/videos/bundle-builder-walkthrough.mp4", sound: true },
+    link: { label: "About Bundle Builder", href: "/work/bundle-builder" },
+  },
   {
     slug: "joyfactory-axtion",
     title: "aXtion Cases: Built for the Field",
