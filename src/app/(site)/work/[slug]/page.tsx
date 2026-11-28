@@ -81,12 +81,6 @@ export default async function AppPage(props: PageProps<"/work/[slug]">) {
         ))}
       </ul>
 
-      {app.nda && (
-        <p className="glass-card mt-8 rounded-xl p-5 text-body-md text-on-surface-variant">
-          This project is under NDA. The image is an illustration, not the real app. Details are available on request.
-        </p>
-      )}
-
       <AppImage
         app={app}
         sizes="768px"

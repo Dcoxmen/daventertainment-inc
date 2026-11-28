@@ -38,6 +38,9 @@ function canRunExperience() {
   return webglSupported;
 }
 
+// The 3D frame has four image slots, so the story shows the first four apps.
+const STORY_APPS = APPS.slice(0, 4);
+
 type Section =
   | { kind: "intro" }
   | { kind: "era"; era: Era; number: number }
@@ -47,7 +50,7 @@ type Section =
 const SECTIONS: Section[] = [
   { kind: "intro" },
   ...ERAS.map((era, i) => ({ kind: "era" as const, era, number: i + 1 })),
-  ...APPS.map((app, index) => ({ kind: "app" as const, app, index })),
+  ...STORY_APPS.map((app, index) => ({ kind: "app" as const, app, index })),
   { kind: "contact" },
 ];
 
@@ -174,7 +177,7 @@ function AppCopy({ app, index }: { app: App; index: number }) {
   return (
     <>
       <p className={`${LABEL} text-primary`}>
-        The Work · {index + 1}/{APPS.length}
+        The Work · {index + 1}/{STORY_APPS.length}
       </p>
       {app.client && <p className="mt-3 font-code-label text-[13px] text-secondary short:mt-1">{app.client}</p>}
       <h2 className="mt-1 font-display text-[34px] leading-[1.08] font-extrabold tracking-tight wide:text-[52px] short:text-[26px]">

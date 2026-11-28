@@ -14,10 +14,11 @@ export type App = {
   /** Square image for the round frame in the home story; keep its content inside the circle. */
   badge: string;
   metric?: { value: string; label: string };
-  /** Under NDA: the images are an illustration, and the app page offers details on request. */
+  /** Under NDA: the images are an illustration; the home story notes "Under NDA · Details on request". */
   nda?: boolean;
 };
 
+// The home story shows the first four (its 3D frame has four image slots); every app gets a /work card and page.
 export const APPS: App[] = [
   {
     slug: "bundle-builder",
@@ -73,10 +74,32 @@ export const APPS: App[] = [
     title: "Gamified Sales Engine",
     client: "National logistics company",
     description:
-      "A gamified SaaS platform built for a national logistics company. It scaled to nationwide use and drove corporate revenue.",
-    stack: ["SaaS", "Full Stack"],
+      "A gamified SaaS platform where reps and teams challenge each other to sales goals. Built for a national logistics company, it scaled nationwide and drove revenue.",
+    details: [
+      "The strategy was to appeal to what already drives a sales team: competition. Sales managers and their teams needed a clear way to track progress, but tracking alone doesn't move numbers. So the platform goes a step further and makes the race part of the job.",
+      "Individual reps and whole teams can challenge other users or teams to a sales goal within a set time period. Head-to-head matchups, leaderboards and progress tracking keep everyone's standing visible, so every call and every deal counts toward a win.",
+      "The challenges motivated the sales team and raised revenue. The platform was tested with the company's sales department, then adopted by its national sales team.",
+      "It is built with PHP, JavaScript and HTML on a PostgreSQL database.",
+    ],
+    stack: ["SaaS", "PHP", "JavaScript", "HTML", "PostgreSQL"],
     image: "/work/gamified-sales-engine-cover.webp",
     badge: "/work/gamified-sales-engine-badge.webp",
     nda: true,
+  },
+  {
+    slug: "thejoyfactory-website",
+    title: "The Joy Factory Website",
+    client: "The Joy Factory",
+    description:
+      "I design, develop and code thejoyfactory.com as its webmaster: performance and optimization, search engine and AI engine optimization, custom apps and plugins, and a multilingual site.",
+    details: [
+      "As webmaster I own the site from end to end: design, development, content updates, and keeping it fast and current for shoppers and B2B buyers.",
+      "Performance and optimization work keeps pages quick on every device. Search engine optimization (SEO) and AI engine optimization (AEO) help customers find the right product on Google and in AI answers.",
+      "I build custom apps and plugins for the site, including Bundle Builder, and implemented the multilingual version of the site so customers can browse in their own language.",
+    ],
+    stack: ["WordPress", "BigCommerce", "PHP", "JavaScript", "HTML", "Node.js"],
+    url: "https://thejoyfactory.com",
+    image: "/work/thejoyfactory-site-cover.webp",
+    badge: "/work/thejoyfactory-site-badge.webp",
   },
 ];

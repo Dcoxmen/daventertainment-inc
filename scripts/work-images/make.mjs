@@ -18,6 +18,9 @@ const SRC = {
   bundle: { url: dataUrl("source/bundle-builder.webp", "image/webp"), w: 850, h: 1089 },
   dataLrg: { url: dataUrl("source/data-management-dashboard-app-large.png", "image/png"), w: 1920, h: 1080 },
   dataSm: { url: dataUrl("source/wireframe-data-management-app-sm.png", "image/png"), w: 2048, h: 2048 },
+  // Captured from the live site by capture-site.mjs
+  tjfDesk: { url: dataUrl("source/thejoyfactory-desktop.png", "image/png"), w: 3200, h: 1800 },
+  tjfPhone: { url: dataUrl("source/thejoyfactory-phone.png", "image/png"), w: 1170, h: 2532 },
 };
 
 // A piece of a source image: [x, y, w, h] in source pixels, drawn at `scale`.
@@ -154,7 +157,30 @@ function stepRing(radius, size) {
   }).join("");
 }
 
+// ---------- The Joy Factory website: the live home page in a browser window and a phone ----------
+function browserWindow({ left, top, width, tilt = 0 }) {
+  const scale = width / SRC.tjfDesk.w;
+  return `<div class="win" style="left:${left}px;top:${top}px;width:${width}px;border:2px solid ${GOLD}cc;box-shadow:0 30px 80px rgba(0,0,0,0.55),0 0 60px rgba(212,176,106,0.22);transform:perspective(1800px) rotateY(${tilt}deg)">
+    <div class="bar" style="height:${width * 0.034}px;font-size:${width * 0.0135}px;background:#151f3a;color:rgba(239,227,196,0.75)">${dots}<span style="flex:1;text-align:center;padding:4px 0;border-radius:8px;background:rgba(255,255,255,0.06);margin-right:60px">thejoyfactory.com</span></div>
+    ${crop(SRC.tjfDesk, [0, 0, 3200, 1800], scale)}</div>`;
+}
+
+// The phone shot loads with a blank gap under the header, so the header and hero are joined.
+function phone({ left, top, width }) {
+  const scale = width / SRC.tjfPhone.w, pad = width * 0.045;
+  return `<div style="position:absolute;left:${left}px;top:${top}px;padding:${pad}px;border-radius:${width * 0.16}px;background:#05080f;border:2px solid ${BLUE}aa;box-shadow:0 30px 70px rgba(0,0,0,0.6),0 0 50px rgba(109,156,240,0.25)">
+    <div style="border-radius:${width * 0.12}px;overflow:hidden;background:#fff">${crop(SRC.tjfPhone, [0, 0, 1170, 220], scale)}${crop(SRC.tjfPhone, [0, 500, 1170, 1900], scale)}</div></div>`;
+}
+
 const IMAGES = {
+  "thejoyfactory-site-cover": [1600, 900, `<div class="navy" style="position:absolute;inset:0;background:radial-gradient(circle at 40% 45%, rgba(200,16,46,0.22), transparent 45%), radial-gradient(circle at 80% 70%, rgba(109,156,240,0.18), transparent 45%), #0b1326"></div><div class="grid"></div>
+    ${browserWindow({ left: 100, top: 110, width: 1180, tilt: 5 })}
+    ${phone({ left: 1190, top: 230, width: 290 })}`, SALES_CSS],
+
+  "thejoyfactory-site-badge": [1200, 1200, `<div class="navy" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, rgba(200,16,46,0.25), transparent 50%), #0b1326"></div><div class="grid"></div>
+    ${browserWindow({ left: 190, top: 360, width: 760 })}
+    ${phone({ left: 830, top: 450, width: 215 })}`, SALES_CSS],
+
   "gamified-sales-engine-cover": [1600, 900, `<div class="navy" style="position:absolute;inset:0"></div><div class="grid"></div>
     ${leaderboard({ left: 110, top: 125, width: 880, height: 650, tilt: 7 })}
     ${headToHead({ left: 1050, top: 160, width: 460, height: 600, tilt: -9 })}`, SALES_CSS],
