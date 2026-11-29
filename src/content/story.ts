@@ -91,7 +91,7 @@ export const ERAS: Era[] = [
     links: [
       { label: "Apps", href: "/work" },
       { label: "Music", href: "/music" },
-      { label: "Art", href: "/art" },
+      { label: "Visuals", href: "/visuals" },
       { label: "Videos", href: "/videos" },
     ],
   },

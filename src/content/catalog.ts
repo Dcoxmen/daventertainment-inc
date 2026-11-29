@@ -9,7 +9,7 @@ export type CatalogItem = {
 
 // Files live in public/art/ (WebP, up to 1024px square).
 export const ART: CatalogItem[] = [
-  { title: "Chilled Rainbow Martini", src: "/art/chilled-rainbow-martini.webp" },
+  { title: "Concept to Brand Daventertainment Logo", src: "/art/concept-to-brand-daventertainment-logo.webp" },
   { title: "Cityside Underglow Pink", src: "/art/cityside-underglow-pink.webp" },
   { title: "Day of the Dead Guitarist", src: "/art/day-of-dead-guitarist.webp" },
   { title: "Overgrown City Self-Portrait", src: "/art/overgrown-city-self-portrait.webp" },

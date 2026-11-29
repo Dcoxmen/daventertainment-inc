@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
         destination: "/work/data-analytics-dashboard",
         permanent: true,
       },
+      // The Art page was renamed Visuals on 2026-11-29.
+      { source: "/art", destination: "/visuals", permanent: true },
     ];
   },
 };

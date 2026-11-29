@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { label: "Work", href: "/work" },
   { label: "About", href: "/about" },
   { label: "Music", href: "/music" },
-  { label: "Art", href: "/art" },
+  { label: "Visuals", href: "/visuals" },
   { label: "Videos", href: "/videos" },
   { label: "Studio", href: "/studio" },
 ];

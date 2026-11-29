@@ -46,8 +46,8 @@ export const CREATOR_ICONS: CreatorIcon[] = [
     },
   },
   {
-    href: "/art",
-    label: "Art",
+    href: "/visuals",
+    label: "Visuals",
     background: "#9a7840",
     draw: (c) => {
       c.beginPath();

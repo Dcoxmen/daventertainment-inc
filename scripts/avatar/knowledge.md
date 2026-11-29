@@ -64,7 +64,7 @@ avatar's only source of facts. Do not add anything here that is not on the site.
 
 ## This website
 
-- daventertainment.com: a 3D scrolling career story on the home page (React Three Fiber, GSAP), a radio dial on /music with twelve original lo-fi, chillhop and funk stations (Web Audio loops), an art gallery on /art, and this AI avatar on /about. David built it with AI coding agents.
+- daventertainment.com: a 3D scrolling career story on the home page (React Three Fiber, GSAP), a radio dial on /music with twelve original lo-fi, chillhop and funk stations (Web Audio loops), an imagery and illustration gallery on /visuals, and this AI avatar on /about. David built it with AI coding agents.
 
 ## Public profiles
 

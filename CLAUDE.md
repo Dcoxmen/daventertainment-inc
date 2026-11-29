@@ -75,7 +75,7 @@ The portfolio must feel premium, creative, and professional — not a generic te
 - `.shimmer-bg` — animated shimmer on hover
 
 ### Navigation (redesign branch)
-Multi-page site: Work, About, Music, Art, Videos, Studio, plus a Hire Me button to `/contact`. See `src/components/SiteHeader.tsx`.
+Multi-page site: Work, About, Music, Visuals (`/visuals`, formerly Art at `/art`), Videos, Studio, plus a Hire Me button to `/contact`. See `src/components/SiteHeader.tsx`.
 
 ### Logos
 - **New logo installed 2026-11-08** (same colors and round shape, mono lettering, gold outer ring)
@@ -96,7 +96,7 @@ src/
     sitemap.ts, robots.ts
     globals.css       — Tailwind v4 @theme + custom utilities
     (site)/           — plain fast pages with shared footer
-      work/, work/[slug]/, about/, music/, art/, videos/, studio/, contact/
+      work/, work/[slug]/, about/, music/, visuals/, videos/, studio/, contact/
   components/
     SiteHeader.tsx, PageIntro.tsx, Contact.tsx
     videos/VideoCard.tsx — /videos card: MP4 clips autoplay muted while on screen and step aside while another video plays (pause button; poster only with reduced motion or data saver); YouTube behind a click-to-load facade, then YouTube's IFrame API (youtube-nocookie) so its own play/pause/end follow mediaFocus
@@ -115,7 +115,7 @@ src/
       mediaFocus.ts — site-wide media rules: sound never overlaps sound, video never overlaps video; starting one stops the clash; when a video or avatar call finishes (not paused) the radio resumes. Radio, avatar, clips and YouTube all claim/release here
       MiniPlayer.tsx — floating controls on plain pages once the radio is started (hidden on / and /music)
       icons.tsx — drawn play/pause/next/prev icons (text symbols render as emoji on Windows)
-    art/ArtGallery.tsx — /art gallery: tilt/glare hover, spotlight, View cursor, scroll reveal; full-screen viewer that flies from the tile (GSAP), arrows/swipe/keys
+    art/ArtGallery.tsx — /visuals gallery: tilt/glare hover, spotlight, View cursor, scroll reveal; full-screen viewer that flies from the tile (GSAP), arrows/swipe/keys
     music/RadioDial.tsx — the Dial on /music: 12 stations like a clock, drag/tap/arrow keys, visualizer ring
   content/
     apps.ts           — the 4 featured apps, each with a 16:9 `image` and a square `badge` (the 3D frame shows the first four, in order); optional `imageSm` (phones) and `details` (app page only)
@@ -274,6 +274,14 @@ Source of truth: `src/content/apps.ts`. Each app has two images in `public/work/
 - **2026-11-28 (later)** — Fifth work card, **The Joy Factory Website** (`/work/thejoyfactory-website`, not deployed yet): webmaster, performance, SEO/AEO, apps and plugins, multilingual; WordPress, BigCommerce, PHP, JavaScript, HTML, Node.js. Cover and badge are the live home page (desktop in a browser window plus phone), captured by `scripts/work-images/capture-site.mjs` into `source/thejoyfactory-*.png`, laid out in `make.mjs`. The home story now shows only the first four apps (`STORY_APPS` in `Experience.tsx`; the 3D frame has four image slots). Added to `llms.txt` and avatar knowledge (paste the LemonSlice prompt again)
 - **2026-11-28 (later, 2)** — Gamified Sales Engine page got `details` (not deployed yet): the strategy of appealing to the sales team's competitive nature; managers and teams track progress, and reps and teams challenge other users or teams to a sales goal within a set time period; motivated sales and raised revenue. Tools are now SaaS, PHP, JavaScript, HTML, PostgreSQL. The description stays short because the home story shows it (a longer one ran into the 3D badge at 375×667 and 844×390). NDA rules kept. At David's request the "This project is under NDA… illustration" note was removed from the app page (the home story still shows "Under NDA · Details on request"). Updated `llms.txt` and avatar knowledge
 - **2026-11-28 (later, 3)** — `/music` intro and meta description now add that David composes and creates copyright-free original music and soundtracks in any style or genre for video, app and live event productions (not deployed yet). Also in `llms.txt` and avatar knowledge. Wording "copyright-free" is David's; "royalty-free" may be the more accurate term
+
+- **2026-11-29** — Art page renamed **Visuals** (not deployed yet): route moved to `/visuals` with a permanent redirect from `/art` in `next.config.ts`; nav, home Now chapter link, phone creator button and 3D badge label, sitemap, `llms.txt` and avatar knowledge updated (paste the LemonSlice prompt again). Page title is now "Imagery & Illustrations". Component and content names (`ArtGallery`, `ART`, `public/art/`) kept as is. Gallery review given to David: self-portrait doesn't resemble his headshot, Tokyo piece has fake Japanese signage, martini has a white artifact bottom left
+
+- **2026-11-29 (later)** — Logo process images for `/visuals` (first item of the Add list; not in the gallery yet): sketch, final and 3D, each 2048 × 2048 PNG in `Downloads/dcoxmen-media/logo-process/`. Built by `node scripts/visuals/logo-process/make.mjs <outDir>` from the vector seal (`source/daventertainment-seal.svg`); the 3D render reuses the home badge's rim profile and `badge-face.webp`. The sketch is drawn from the finished vector, not an original hand sketch. Fourth image `logo-4-concept-to-brand.png`: sketch on the left dissolving (grain dissolve on the paper, soft fade on the lines) into the 3D badge on the right; the pencil layer gets the badge's turn and perspective in CSS so the lines sit exactly on the 3D face
+
+- **2026-11-29 (later, 2)** — `/visuals`: Chilled Rainbow Martini replaced by "Concept to Brand Daventertainment Logo" (`public/art/concept-to-brand-daventertainment-logo.webp`, from David's `logo-4-concept-to-brand-1920.webp`, re-encoded 2.7 MB → 248 KB at 1920px, PSNR 41 dB). Old martini file left in `public/art/` unused. Not deployed
+
+- **2026-11-29 (paused)** — Next on `/visuals` (Add list item 2, music cover art): David sent two covers (rooftop turntable illustration; photoreal headphones still, a video-player screenshot with chrome). Recommended instead: clean frames from his 11 Lo-fi release videos in `Downloads/dcoxmen-media/capcut-video/` (1920×1080) as one "Lo-fi Channel Cover Art" series grid tile replacing the Overgrown City Self-Portrait, plus the rooftop illustration on its own tile replacing Synthwave Palms Sunset. Waiting on David: (1) are all video visuals his own AI-made work, no stock footage? (2) keep the old "DAV Entertainment Music" badge on the covers (recommended) or swap in the new seal. Remaining Add items: 3 product design, 4 before/after, 5 animated loops, 6 poster mockup. Still to replace: Overgrown City, Synthwave Palms, Rainbow Volcano, Cityside Underglow; fix Tokyo signage. All of today's work is uncommitted and not deployed
 
 ## Contact Form — Implementation Notes
 
