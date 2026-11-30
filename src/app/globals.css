@@ -145,14 +145,15 @@
 
   .glass-input {
     background: rgba(6, 14, 32, 0.6);
-    border: 1px solid rgba(149, 142, 160, 0.2);
-    transition: all 0.3s ease;
+    /* Pewter at 80%: field edges stay visible at rest (3:1 against the glass card) */
+    border: 1px solid rgba(138, 136, 152, 0.8);
+    transition: border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .glass-input:focus {
     border-color: var(--color-primary);
     outline: none;
-    box-shadow: 0 4px 20px -10px color-mix(in srgb, var(--color-primary) 30%, transparent);
+    box-shadow: 0 0 0 1px var(--color-primary), 0 4px 20px -10px color-mix(in srgb, var(--color-primary) 30%, transparent);
   }
 
   .glow-violet {
@@ -584,3 +585,82 @@ body {
   .about-surface { transform: none !important; }
   .about-proof svg, .faq-icon { transition: none; }
 }
+
+/* ── Contact page (Contact.tsx): form first on phones; intro and details left, form right on desktop ── */
+.contact-grid { display: grid; align-items: start; }
+.contact-side { margin-top: 48px; }
+@media (min-width: 1024px) {
+  .contact-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: auto 1fr; column-gap: 64px; row-gap: 0; }
+  .contact-intro { grid-column: 1; grid-row: 1; }
+  .contact-form-area { grid-column: 2; grid-row: 1 / span 2; }
+  .contact-side { grid-column: 1; grid-row: 2; margin-top: 0; }
+}
+.contact-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border-radius: 9999px;
+  border: 1px solid rgba(138, 136, 152, 0.8);
+  padding: 10px 16px;
+  font-family: var(--font-button);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-on-surface);
+  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact-topic:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.contact-topic:has(input:checked) { border-color: var(--color-primary); background: rgb(212 176 106 / 0.22); color: var(--color-primary-fixed); }
+.contact-topic svg { display: none; }
+.contact-topic:has(input:checked) svg { display: block; }
+.contact-topic:has(input:focus-visible) { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.contact-text-link {
+  color: var(--color-on-surface);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.25);
+  text-underline-offset: 4px;
+  transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1), text-decoration-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact-text-link:hover { color: var(--color-primary); text-decoration-color: var(--color-primary); }
+.contact-chip {
+  border-radius: 9999px;
+  border: 1px solid rgb(212 176 106 / 0.5);
+  padding: 8px 14px;
+  font-family: var(--font-code-label);
+  font-size: 13px;
+  color: var(--color-primary);
+  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact-chip:hover { background: var(--color-primary); color: var(--color-on-primary); }
+.contact-proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-family: var(--font-code-label);
+  font-size: 14px;
+  color: var(--color-secondary);
+  transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact-proof:hover { color: var(--color-primary); }
+.contact-check {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  border: 1px solid rgb(212 176 106 / 0.6);
+  background: rgb(212 176 106 / 0.12);
+  color: var(--color-primary);
+}
+/* Calm confirmation: the panel settles in */
+.contact-confirm { animation: contact-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes contact-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-confirm { animation-name: contact-fade; }
+}
+@keyframes contact-fade { from { opacity: 0; } to { opacity: 1; } }

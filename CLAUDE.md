@@ -296,6 +296,12 @@ Source of truth: `src/content/apps.ts`. Each app has two images in `public/work/
   - FAQ is collapsible (`<details>`); "the contact form" in the last answer links to /contact; FAQPage JSON-LD unchanged
   - Experience order: current roles first (Joy Factory 2021, Daventertainment 2016), then by end date. **David to confirm the order**
   - Plain pages: footer now lines up with the page content; gold keyboard focus ring on links and buttons; balanced headings and no lone last words (`.site-main` rules in `globals.css`); page intros capped at 65 characters per line; avatar privacy note 12px → 13px
+- **2026-11-30 (later, 2)** — `/contact` critique (23/40) and all 5 fixes, at David's request (**not committed yet**). Every test send used a mocked formsubmit.co reply; no real email was sent:
+  - After sending, the form becomes a calm confirmation panel ("Message received, [first name]", reply within one to two business days, See my work, resume, Send another message); announced to screen readers and focused. Errors keep the message, link the email and take focus
+  - "I'm here about" choice (A project, A role, Something else) changes the Message hint; the choice is sent as `topic` and in the email `_subject`. Hidden `_honey` spam trap added
+  - Header Hire Me is an outline (marked current page) on /contact only, so Send Message is the only filled gold button
+  - Layout: form first on phones; intro, real-fact list (over 20 years, Tustin, contract and full-time) and a "Prefer email?" line with Copy email, GitHub/LinkedIn in a new tab and the resume on the left on desktop. The three channel cards are gone
+  - `.glass-input` borders are visible at rest (Pewter 80%) with a stronger gold focus ring; this also affects the avatar's question box. Meta description is now client-first. Email address unchanged (switching to an @daventertainment.com address is open for David)
 
 ## Contact Form — Implementation Notes
 

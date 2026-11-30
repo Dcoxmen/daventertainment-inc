@@ -57,7 +57,13 @@ export default function SiteHeader() {
           <Link
             href="/contact"
             onClick={close}
-            className="rounded-lg bg-primary px-4 py-2.5 font-button text-sm font-semibold text-on-primary transition-opacity hover:opacity-85"
+            aria-current={pathname === "/contact" ? "page" : undefined}
+            className={`rounded-lg px-4 py-2.5 font-button text-sm font-semibold transition-opacity ${
+              // On /contact the form's Send button is the one filled gold button
+              pathname === "/contact"
+                ? "border border-primary/60 text-primary"
+                : "bg-primary text-on-primary hover:opacity-85"
+            }`}
           >
             Hire Me
           </Link>
