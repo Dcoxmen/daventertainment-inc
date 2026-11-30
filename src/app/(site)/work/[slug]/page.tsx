@@ -3,6 +3,7 @@ import Link from "next/link";
 import AppImage from "@/components/AppImage";
 import { notFound } from "next/navigation";
 import { APPS, type App } from "@/content/apps";
+import { VIDEOS } from "@/content/catalog";
 import { PERSON_ID, SITE, jsonLd } from "@/content/schema";
 
 // Describes the app for search and AI answer engines, credited to David.
@@ -46,6 +47,9 @@ export default async function AppPage(props: PageProps<"/work/[slug]">) {
   if (!app) notFound();
 
   const next = APPS[(APPS.indexOf(app) + 1) % APPS.length];
+  // Videos on /videos that link back to this app
+  const videos = VIDEOS.filter((v) => v.link?.href === `/work/${app.slug}`);
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
   return (
     <article className="grid items-start gap-x-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
@@ -86,6 +90,26 @@ export default async function AppPage(props: PageProps<"/work/[slug]">) {
             </li>
           ))}
         </ul>
+        {videos.length > 0 && (
+          <div className="mt-7">
+            <p className="font-code-label text-code-label text-on-surface-variant">Watch it in action</p>
+            <ul className="mt-2 space-y-1">
+              {videos.map((v) => (
+                <li key={v.slug}>
+                  <Link
+                    href={`/videos#${v.slug}`}
+                    className="group inline-flex items-center gap-2 py-1 font-code-label text-[13px] text-secondary transition-colors hover:text-primary"
+                  >
+                    {v.short} ({clock(v.seconds)})
+                    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0 transition-transform duration-500 group-hover:translate-x-1">
+                      <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </aside>
 
       <div className="mt-6 lg:col-start-1 lg:mt-0">

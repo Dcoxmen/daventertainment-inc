@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PageIntro from "@/components/PageIntro";
 import VideoCard from "@/components/videos/VideoCard";
 import { VIDEOS, type Video } from "@/content/catalog";
@@ -40,22 +41,43 @@ export default function VideosPage() {
         Claude AI, Google Flow, ElevenLabs, Suno, and LemonSlice. Fight AI slop
         with quality content.
       </PageIntro>
-      <div className="grid gap-6 md:grid-cols-2">
-        {VIDEOS.map((video) => (
-          <VideoCard key={video.slug} video={video} />
+      <div className="video-grid grid gap-6 md:grid-cols-2">
+        {VIDEOS.map((video, i) => (
+          <div key={video.slug} className={i === 0 ? "md:col-span-2" : undefined}>
+            <VideoCard video={video} lead={i === 0} />
+          </div>
         ))}
       </div>
-      <p className="mt-12 font-code-label text-[13px] text-on-surface-variant">
-        More videos on the way.{" "}
-        <a
-          href={CHANNEL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-secondary hover:text-primary"
+
+      <section aria-labelledby="videos-cta" className="about-cta mt-16">
+        <p className="mb-1.5 font-code-label text-[13px] text-secondary">Next up</p>
+        <h2
+          id="videos-cta"
+          className="font-display text-headline-lg-mobile leading-[1.1] font-extrabold tracking-tight md:text-headline-lg"
         >
-          Visit the YouTube channel ↗
-        </a>
-      </p>
+          Have a project in mind?
+        </h2>
+        <p className="mt-4 max-w-[52ch] text-body-md text-on-surface-variant md:text-body-lg">
+          Tell me what you&apos;re building, from the app itself to the videos that explain it, and I&apos;ll get
+          back to you.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <Link href="/contact" className="app-cta-pill inline-flex items-center gap-2.5">
+            Talk about a project{" "}
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0">
+              <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+          <a
+            href={CHANNEL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-code-label text-code-label text-on-surface-variant underline decoration-white/20 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+          >
+            More on the YouTube channel ↗
+          </a>
+        </div>
+      </section>
     </>
   );
 }

@@ -664,3 +664,51 @@ body {
   .contact-confirm { animation-name: contact-fade; }
 }
 @keyframes contact-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Videos page (VideoCard.tsx): glass cards like /work; hover never moves the video ── */
+.video-card {
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  scroll-margin-top: 112px; /* /videos#slug links land below the fixed header */
+  transition: border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1) 80ms, filter 0.35s cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+}
+.video-card:target { border-color: rgb(212 176 106 / 0.6); }
+.video-title {
+  background: linear-gradient(var(--color-primary), var(--color-primary)) left bottom / 0% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Play disc: gold outline at rest, fills on hover or focus (one filled gold per view) */
+.video-play-disc {
+  border: 1px solid rgb(212 176 106 / 0.8);
+  background: rgb(6 14 32 / 0.7);
+  color: var(--color-primary);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.video-poster img { transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.video-poster:hover .video-play-disc,
+.video-poster:focus-visible .video-play-disc { background: var(--color-primary); color: var(--color-on-primary); }
+/* Focus ring drawn inside the poster, so the card's rounded edge can't clip it */
+.site-main .video-poster:focus-visible,
+.site-main .video-control:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; border-radius: 12px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .video-card:hover {
+    border-color: rgb(212 176 106 / 0.5);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8), 0 0 40px -14px rgb(212 176 106 / 0.3);
+  }
+  .video-card:hover .video-title { background-size: 100% 1px; color: var(--color-primary); }
+  .video-poster:hover img { transform: scale(1.03); }
+  .video-poster:hover .video-play-disc { transform: scale(1.06); }
+  .video-grid:has(.video-card:hover) .video-card:not(:hover) { opacity: 0.6; filter: saturate(0.6); transition-delay: 0s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-poster img, .video-play-disc { transition: none; transform: none !important; }
+}

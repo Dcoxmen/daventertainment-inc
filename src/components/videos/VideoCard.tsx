@@ -72,6 +72,7 @@ function ClipPlayer({ video, src }: { video: Video; src: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const userPaused = useRef(false);
   const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
   const id = `clip-${video.slug}`;
 
   useEffect(() => {
@@ -130,17 +131,34 @@ function ClipPlayer({ video, src }: { video: Video; src: string }) {
           release(id);
         }}
         onClick={toggle}
+        onError={() => setFailed(true)}
         className="absolute inset-0 h-full w-full cursor-pointer object-cover"
       />
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={playing ? "Pause video" : "Play video"}
-        className="absolute right-3 bottom-3 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md transition-colors hover:border-primary hover:text-primary"
-      >
-        {playing ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
-      </button>
+      {failed ? (
+        <LoadError />
+      ) : (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={`${playing ? "Pause" : "Play"} ${video.title}`}
+          className="video-control absolute right-3 bottom-3 grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-surface-container-lowest/70 text-on-surface backdrop-blur-md transition-colors hover:border-primary hover:text-primary"
+        >
+          {playing ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
+        </button>
+      )}
     </>
+  );
+}
+
+/** Shown in place of a video file that could not load. */
+function LoadError() {
+  return (
+    <p
+      role="alert"
+      className="absolute inset-0 grid place-items-center bg-surface-container-lowest/85 p-6 text-center text-body-md text-on-surface-variant"
+    >
+      This video couldn&apos;t load. Please try again later.
+    </p>
   );
 }
 
@@ -163,7 +181,7 @@ function PosterButton({
       onPointerEnter={onWarm}
       onFocus={onWarm}
       aria-label={`Play video: ${video.title} (${clock(video.seconds)})`}
-      className="group/play absolute inset-0 cursor-pointer"
+      className="video-poster group/play absolute inset-0 cursor-pointer"
     >
       <Image
         src={video.poster}
@@ -172,15 +190,18 @@ function PosterButton({
         sizes={SIZES}
         className="object-cover transition-transform duration-700 group-hover/play:scale-[1.03]"
       />
-      <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-      <span className="absolute top-1/2 left-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary text-on-primary shadow-[0_0_40px_rgba(212,176,106,0.45)] transition-transform duration-300 group-hover/play:scale-110 group-focus-visible/play:scale-110">
-        <PlayIcon className="ml-1 h-6 w-6" />
-      </span>
-      <span className="absolute right-3 bottom-3 rounded-md bg-black/70 px-2 py-0.5 font-code-label text-[12px] text-white">
-        {clock(video.seconds)}
+      <span className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/80 via-transparent to-transparent" />
+      {/* Play and running time, bottom left, so the poster's own headline stays readable */}
+      <span className="absolute bottom-4 left-4 flex items-center gap-3">
+        <span className="video-play-disc grid h-12 w-12 place-items-center rounded-full">
+          <PlayIcon className="ml-0.5 h-5 w-5" />
+        </span>
+        <span className="rounded-md bg-surface-container-lowest/80 px-2 py-1 font-code-label text-[13px] text-on-surface">
+          {clock(video.seconds)}
+        </span>
       </span>
       {note && (
-        <span className="absolute bottom-3 left-3 font-code-label text-[12px] text-white/80">{note}</span>
+        <span className="absolute right-4 bottom-5 font-code-label text-[13px] text-on-surface/85">{note}</span>
       )}
     </button>
   );
@@ -191,12 +212,13 @@ function PosterButton({
  * browser's own player. Nothing downloads before the click. While it plays the
  * radio and any other video stop; when it ends the radio comes back.
  */
-function SoundPlayer({ video, src }: { video: Video; src: string }) {
+function SoundPlayer({ video, src, captions }: { video: Video; src: string; captions?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   // The poster button stays on top until the first frame plays, so the <video>
   // needs no poster of its own (that would download a second, full-size copy).
   const [showing, setShowing] = useState(false);
+  const [failed, setFailed] = useState(false);
   const id = `file-${video.slug}`;
 
   useEffect(() => () => release(id), [id]);
@@ -215,13 +237,19 @@ function SoundPlayer({ video, src }: { video: Video; src: string }) {
         playsInline
         preload="none"
         aria-label={video.title}
-        onPlaying={() => setShowing(true)}
+        onPlaying={() => {
+          if (!showing) ref.current?.focus({ preventScroll: true }); // keyboard users land on the player
+          setShowing(true);
+        }}
+        onError={() => setFailed(true)}
         onPlay={() => claim({ id, sound: true, video: true, stop: () => ref.current?.pause() })}
         onPause={() => release(id)}
         onEnded={() => release(id, { finished: true })}
-        className="absolute inset-0 h-full w-full bg-black object-contain"
-      />
-      {!showing && <PosterButton video={video} onClick={start} />}
+        className="absolute inset-0 h-full w-full bg-surface-container-lowest object-contain"
+      >
+        {captions && <track kind="captions" src={captions} srcLang="en" label="English" />}
+      </video>
+      {failed ? <LoadError /> : !showing && <PosterButton video={video} onClick={start} />}
     </>
   );
 }
@@ -330,16 +358,16 @@ function YouTubePlayer({ video, id }: { video: Video; id: string }) {
   return <PosterButton video={video} note="Plays on YouTube" onClick={start} onWarm={warm} />;
 }
 
-export default function VideoCard({ video }: { video: Video }) {
+export default function VideoCard({ video, lead = false }: { video: Video; lead?: boolean }) {
   const { source, link } = video;
   const external = link?.href.startsWith("http");
 
   return (
-    <article className="glass-card overflow-hidden rounded-xl">
+    <article id={video.slug} className={`video-card${lead ? " video-card-lead" : ""}`}>
       <div className="relative aspect-video bg-surface-container-low">
         {source.type === "file" ? (
           source.sound ? (
-            <SoundPlayer video={video} src={source.src} />
+            <SoundPlayer video={video} src={source.src} captions={source.captions} />
           ) : (
             <ClipPlayer video={video} src={source.src} />
           )
@@ -347,26 +375,28 @@ export default function VideoCard({ video }: { video: Video }) {
           <YouTubePlayer video={video} id={source.id} />
         )}
       </div>
-      <div className="p-6">
-        <p className="font-code-label text-[13px] uppercase text-primary">
-          {video.kind} · {clock(video.seconds)}
+      <div className={lead ? "p-6 md:p-8" : "p-6"}>
+        <p className="font-code-label text-[13px] text-secondary">
+          {video.product} · {video.kind}
         </p>
-        <h2 className="mt-2 font-headline-md text-headline-md">{video.title}</h2>
-        <p className="mt-3 text-body-md text-on-surface-variant">{video.description}</p>
+        <h2 className={`mt-2 font-headline-md ${lead ? "text-headline-lg-mobile md:text-headline-lg" : "text-headline-md"}`}>
+          <span className="video-title">{video.title}</span>
+        </h2>
+        <p className="mt-3 max-w-[65ch] text-body-md text-on-surface-variant">{video.description}</p>
         {link &&
           (external ? (
             <a
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-block font-code-label text-[13px] text-secondary hover:text-primary"
+              className="mt-4 inline-block py-1 font-code-label text-[13px] text-secondary hover:text-primary"
             >
               {link.label} ↗
             </a>
           ) : (
             <Link
               href={link.href}
-              className="mt-4 inline-block font-code-label text-[13px] text-secondary hover:text-primary"
+              className="mt-4 inline-block py-1 font-code-label text-[13px] text-secondary hover:text-primary"
             >
               {link.label} →
             </Link>
