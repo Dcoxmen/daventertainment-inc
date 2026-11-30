@@ -2,6 +2,10 @@ export type App = {
   slug: string;
   title: string;
   description: string;
+  /** One line for the /work card: what it does and the result. The home story uses `description`. */
+  summary: string;
+  /** Card label when there is no `client`. */
+  kind?: string;
   /** Extra paragraphs shown only on the app's own page, below the description. */
   details?: string[];
   stack: string[];
@@ -23,6 +27,7 @@ export const APPS: App[] = [
   {
     slug: "bundle-builder",
     title: "Bundle Builder",
+    summary: "Turns a large catalog into a short guided conversation, so B2B buyers and online shoppers reach a complete, compatible bundle.",
     client: "The Joy Factory",
     description:
       "A customer assistant that helps shoppers narrow down what they need. Focused questions in an easy-to-understand interface identify the features and solutions they are looking for, then it recommends a bundled solution of device case and best-matched mounts and accessories.",
@@ -33,12 +38,14 @@ export const APPS: App[] = [
     ],
     stack: ["Next.js", "Vercel", "E-commerce API", "Claude AI"],
     url: "https://thejoyfactory.com",
-    image: "/work/bundle-builder-entry-cover.webp",
+    image: "/work/bundle-builder-flow-cover.webp",
     badge: "/work/bundle-builder-badge.webp",
   },
   {
     slug: "pagescore",
     title: "PageScore: AI SEO & AEO Audit Engine",
+    kind: "SaaS product",
+    summary: "Scores any page for search engines and AI answer engines (AEO) in under 10 seconds, with ready-to-paste fixes.",
     description:
       "An AI-powered landing page evaluator that delivers precise technical SEO and AEO audit reports with actionable recommendations to improve search and AI engine visibility.",
     details: [
@@ -48,13 +55,15 @@ export const APPS: App[] = [
     ],
     stack: ["Next.js", "TypeScript", "React", "Anthropic", "Supabase", "Stripe", "Vercel"],
     url: "https://page-score.com",
-    image: "/work/pagescore-cover.webp",
+    image: "/work/pagescore-framed-cover.webp",
     badge: "/work/pagescore-badge.webp",
-    metric: { value: "1k", label: "Active users" },
+    metric: { value: "1k", label: "active users" },
   },
   {
     slug: "data-analytics-dashboard",
     title: "Data Management & Analytics Dashboard",
+    kind: "Company data platform",
+    summary: "Pulls siloed company data into BigQuery and uses Gemini to connect and check it: one trusted source for reporting.",
     description:
       "A central data platform on Google Cloud that pulls siloed company data from APIs into BigQuery, uses AI to map how it relates and catch errors, and gives the whole organization one trusted source for reporting and tracking.",
     details: [
@@ -64,14 +73,15 @@ export const APPS: App[] = [
       "The result is a central source of data for reporting and tracking: dashboards and reports now draw on clean, connected tables in BigQuery instead of scattered exports.",
     ],
     stack: ["GCP", "BigQuery", "REST APIs", "Gemini", "Google AI Studio", "GA4"],
-    image: "/work/data-management-dashboard-cover.webp",
+    image: "/work/data-management-dashboard-framed-cover.webp",
     imageSm: "/work/data-analytics-dashboard-sm.webp",
     badge: "/work/data-analytics-dashboard-badge.webp",
-    metric: { value: "85%", label: "Report automation" },
+    metric: { value: "85%", label: "report automation" },
   },
   {
     slug: "gamified-sales-engine",
     title: "Gamified Sales Engine",
+    summary: "Reps and teams challenge each other to sales goals. Tested with one sales department, then adopted nationwide.",
     client: "National logistics company",
     description:
       "A gamified SaaS platform where reps and teams challenge each other to sales goals. Built for a national logistics company, it scaled nationwide and drove revenue.",
@@ -89,6 +99,7 @@ export const APPS: App[] = [
   {
     slug: "thejoyfactory-website",
     title: "The Joy Factory Website",
+    summary: "Webmaster of thejoyfactory.com: design, performance, SEO and AEO, custom apps and a multilingual site.",
     client: "The Joy Factory",
     description:
       "I design, develop and code thejoyfactory.com as its webmaster: performance and optimization, search engine and AI engine optimization, custom apps and plugins, and a multilingual site.",

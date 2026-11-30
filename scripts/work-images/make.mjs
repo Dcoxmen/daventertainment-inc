@@ -19,6 +19,9 @@ const SRC = {
   dataLrg: { url: dataUrl("source/data-management-dashboard-app-large.png", "image/png"), w: 1920, h: 1080 },
   dataSm: { url: dataUrl("source/wireframe-data-management-app-sm.png", "image/png"), w: 2048, h: 2048 },
   // Captured from the live site by capture-site.mjs
+  bbEntry: { url: dataUrl("source/bundle-builder-entry.png", "image/png"), w: 457, h: 657 },
+  bbFeatures: { url: dataUrl("source/bundle-builder-features.png", "image/png"), w: 435, h: 661 },
+  bbRecommended: { url: dataUrl("source/bundle-builder-recommended.png", "image/png"), w: 462, h: 677 },
   tjfDesk: { url: dataUrl("source/thejoyfactory-desktop.png", "image/png"), w: 3200, h: 1800 },
   tjfPhone: { url: dataUrl("source/thejoyfactory-phone.png", "image/png"), w: 1170, h: 2532 },
 };
@@ -172,7 +175,34 @@ function phone({ left, top, width }) {
     <div style="border-radius:${width * 0.12}px;overflow:hidden;background:#fff">${crop(SRC.tjfPhone, [0, 0, 1170, 220], scale)}${crop(SRC.tjfPhone, [0, 500, 1170, 1900], scale)}</div></div>`;
 }
 
+// A source screen as a floating panel: rounded, lifted, with an optional gold or blue rim.
+function panel(src, { left, top, width, tilt = 0, rim = "rgba(255,255,255,0.14)", z = 1 }) {
+  const scale = width / src.w;
+  return `<div style="position:absolute;left:${left}px;top:${top}px;z-index:${z};border-radius:18px;overflow:hidden;border:2px solid ${rim};box-shadow:0 30px 80px rgba(0,0,0,0.6);transform:rotate(${tilt}deg)">${crop(src, [0, 0, src.w, src.h], scale)}</div>`;
+}
+
+// A source image in a browser window, like the Joy Factory cover.
+function framed(src, { left, top, width, tilt = 0, label }) {
+  const scale = width / src.w;
+  return `<div class="win" style="left:${left}px;top:${top}px;width:${width}px;border:2px solid ${GOLD}cc;box-shadow:0 30px 80px rgba(0,0,0,0.55),0 0 60px rgba(212,176,106,0.22);transform:perspective(1800px) rotateY(${tilt}deg)">
+    <div class="bar" style="height:${width * 0.034}px;font-size:${width * 0.0135}px;background:#151f3a;color:rgba(239,227,196,0.75)">${dots}<span style="flex:1;text-align:center;padding:4px 0;border-radius:8px;background:rgba(255,255,255,0.06);margin-right:60px">${label}</span></div>
+    ${crop(src, [0, 0, src.w, src.h], scale)}</div>`;
+}
+
 const IMAGES = {
+  // ---------- Framed covers (2026-11-30): every /work cover on the navy backdrop ----------
+  // Bundle Builder: the flow in three screens, start to recommendation (the outcome gets the gold rim).
+  "bundle-builder-flow-cover": [1600, 900, `<div class="navy" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%, rgba(160,20,20,0.3), transparent 45%), radial-gradient(circle at 80% 20%, rgba(212,176,106,0.14), transparent 40%), #0b1326"></div><div class="grid"></div>
+    ${panel(SRC.bbEntry, { left: 170, top: 150, width: 430, tilt: -5, z: 1 })}
+    ${panel(SRC.bbFeatures, { left: 585, top: 105, width: 430, tilt: 0, rim: BLUE + "aa", z: 2 })}
+    ${panel(SRC.bbRecommended, { left: 1000, top: 150, width: 430, tilt: 5, rim: GOLD, z: 3 })}`, SALES_CSS],
+
+  "pagescore-framed-cover": [1600, 900, `<div class="navy" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%, rgba(212,140,40,0.2), transparent 50%), #0b1326"></div><div class="grid"></div>
+    ${framed(SRC.pagescore, { left: 170, top: 125, width: 1260, label: "page-score.com" })}`, SALES_CSS],
+
+  "data-management-dashboard-framed-cover": [1600, 900, `<div class="navy" style="position:absolute;inset:0;background:radial-gradient(circle at 45% 50%, rgba(60,200,120,0.16), transparent 50%), radial-gradient(circle at 85% 20%, rgba(109,156,240,0.16), transparent 45%), #0b1326"></div><div class="grid"></div>
+    ${framed(SRC.dataLrg, { left: 190, top: 95, width: 1220, tilt: 4, label: "data platform · dashboard" })}`, SALES_CSS],
+
   "thejoyfactory-site-cover": [1600, 900, `<div class="navy" style="position:absolute;inset:0;background:radial-gradient(circle at 40% 45%, rgba(200,16,46,0.22), transparent 45%), radial-gradient(circle at 80% 70%, rgba(109,156,240,0.18), transparent 45%), #0b1326"></div><div class="grid"></div>
     ${browserWindow({ left: 100, top: 110, width: 1180, tilt: 5 })}
     ${phone({ left: 1190, top: 230, width: 290 })}`, SALES_CSS],

@@ -45,66 +45,83 @@ export default async function AppPage(props: PageProps<"/work/[slug]">) {
   const app = APPS.find((item) => item.slug === slug);
   if (!app) notFound();
 
+  const next = APPS[(APPS.indexOf(app) + 1) % APPS.length];
+
   return (
-    <article className="max-w-3xl">
+    <article className="grid items-start gap-x-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(appSchema(app))} />
-      <Link href="/work" className="font-code-label text-code-label text-secondary hover:text-primary">
-        ← All work
-      </Link>
-      {app.client && (
-        <p className="mt-8 font-code-label text-code-label uppercase text-primary">{app.client}</p>
-      )}
-      <h1 className="mt-3 font-display text-[36px] leading-[1.1] font-extrabold tracking-tight md:text-[52px]">
-        {app.title}
-      </h1>
-      <p className="mt-5 text-body-md text-on-surface-variant md:text-body-lg">{app.description}</p>
-      {app.details?.map((paragraph) => (
-        <p key={paragraph} className="mt-4 text-body-md text-on-surface-variant md:text-body-lg">
-          {paragraph}
-        </p>
-      ))}
 
-      {app.metric && (
-        <p className="mt-6 font-headline-md text-headline-md">
-          <span className="text-primary">{app.metric.value}</span> {app.metric.label}
-        </p>
-      )}
+      <header className="lg:col-start-1">
+        <Link href="/work" className="font-code-label text-code-label text-secondary hover:text-primary">
+          ← All work
+        </Link>
+        <p className="mt-8 font-code-label text-code-label uppercase text-primary">{app.client ?? app.kind}</p>
+        <h1 className="mt-3 font-display text-[36px] leading-[1.1] font-extrabold tracking-tight text-balance md:text-[48px]">
+          {app.title}
+        </h1>
+        <p className="mt-5 max-w-[65ch] text-body-md text-on-surface-variant md:text-body-lg">{app.description}</p>
+      </header>
 
-      <ul className="mt-6 flex flex-wrap gap-2">
-        {app.stack.map((item) => (
-          <li
-            key={item}
-            className="rounded-lg border border-white/10 bg-surface-container-high px-3 py-1 font-code-label text-[13px]"
-          >
-            {item}
-          </li>
-        ))}
-      </ul>
-
-      <AppImage
-        app={app}
-        sizes="768px"
-        eager
-        className="mt-10 h-auto w-full rounded-xl border border-white/10 object-cover"
-      />
-
-
-      <div className="mt-10 flex flex-wrap gap-3">
-        {app.url && (
-          <a
-            href={app.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-lg border border-outline px-6 py-3.5 font-button text-button hover:border-primary hover:text-primary"
-          >
-            Visit {app.url.replace("https://", "")} ↗
-          </a>
+      {/* Phones: right under the intro. Desktop: the right column, kept in view while the story scrolls. */}
+      <aside className="mt-10 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-14">
+        <AppImage
+          app={app}
+          sizes="(max-width: 1024px) 100vw, 640px"
+          eager
+          className="h-auto w-full rounded-xl border border-white/10 object-cover"
+        />
+        {app.metric && (
+          <p className="mt-6 text-body-lg text-on-surface-variant">
+            <span className="font-headline-md text-headline-lg-mobile font-semibold text-primary">{app.metric.value}</span>{" "}
+            {app.metric.label}
+          </p>
         )}
+        <ul aria-label="Built with" className="mt-5 flex flex-wrap gap-2">
+          {app.stack.map((item) => (
+            <li
+              key={item}
+              className="rounded-lg border border-white/10 bg-surface-container-high px-3 py-1 font-code-label text-[13px]"
+            >
+              {item}
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <div className="mt-6 lg:col-start-1 lg:mt-0">
+        {app.details?.map((paragraph) => (
+          <p key={paragraph} className="mt-5 max-w-[65ch] text-body-md text-on-surface-variant md:text-body-lg">
+            {paragraph}
+          </p>
+        ))}
+
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <Link href="/contact" className="app-cta-pill">
+            Talk about a project
+          </Link>
+          {app.url && (
+            <a
+              href={app.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-outline px-5 py-3 font-button text-button transition-colors hover:border-primary hover:text-primary"
+            >
+              Visit {app.url.replace("https://", "")} ↗
+            </a>
+          )}
+        </div>
+
         <Link
-          href="/contact"
-          className="rounded-lg bg-primary px-6 py-3.5 font-button text-button text-on-primary hover:opacity-85"
+          href={`/work/${next.slug}`}
+          className="group mt-14 block border-t border-white/10 pt-6"
         >
-          Talk about a project
+          <span className="font-code-label text-code-label text-on-surface-variant">Next project</span>
+          <span className="mt-2 flex items-center gap-3 font-headline-md text-headline-md transition-colors group-hover:text-primary">
+            {next.title}
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="size-5 shrink-0 transition-transform duration-500 group-hover:translate-x-1">
+              <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
         </Link>
       </div>
     </article>

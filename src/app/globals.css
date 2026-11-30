@@ -200,6 +200,104 @@ body {
   color: var(--color-primary);
 }
 
+/* ── Work cards (/work, WorkCards.tsx): the art tile's tilt, glare and spotlight on a glass card ──
+   The link stays still and its surface lifts flat (text stays sharp); only the image tilts in 3D,
+   inside its frame, so the card never slides out from under the pointer. */
+.work-card {
+  --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%; --px: 0%; --py: 0%;
+  display: block;
+  height: 100%;
+  border-radius: 12px;
+  /* Un-dim waits a moment, so crossing the gap between cards doesn't flash the grid */
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1) 80ms, filter 0.35s cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+}
+.work-card:focus-visible { outline: none; }
+.work-surface {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  /* Exit (here) runs a little faster than the entrance (in the hover rules below) */
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-media { position: relative; overflow: hidden; background: var(--color-surface-container-low); perspective: 900px; }
+.work-zoom {
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translate(var(--px), var(--py)) scale(1.01);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 236 200 / 0.35), transparent 55%);
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-title {
+  background: linear-gradient(var(--color-primary), var(--color-primary)) left bottom / 0% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-card-cta .work-surface {
+  background: radial-gradient(circle at 0% 0%, rgb(212 176 106 / 0.1), transparent 60%), rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgb(212 176 106 / 0.45);
+}
+.work-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  border-radius: 9999px;
+  border: 1px solid rgb(212 176 106 / 0.5);
+  padding: 12px 20px;
+  font-family: var(--font-button);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-primary);
+  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-cta-pill svg { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.work-card:focus-visible .work-surface {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(212 176 106 / 0.35);
+}
+.work-card:focus-visible .work-title { background-size: 100% 1px; color: var(--color-primary); }
+.work-card:focus-visible .work-cta-pill { background: var(--color-primary); color: var(--color-on-primary); }
+
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover { transition-duration: 0.5s; transition-delay: 0s; }
+  .work-card:hover .work-surface {
+    transform: translateY(-4px);
+    transition-duration: 0.7s, 0.6s, 0.6s;
+    border-color: rgb(212 176 106 / 0.55);
+    box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.8), 0 0 50px -12px rgb(212 176 106 / 0.35);
+  }
+  .work-card:hover .work-zoom { transform: rotateX(var(--rx)) rotateY(var(--ry)) translate(var(--px), var(--py)) scale(1.08); transition-duration: 1s; }
+  .work-card:hover .work-glare { opacity: 1; transition-duration: 0.5s; }
+  .work-card:hover .work-title { background-size: 100% 1px; color: var(--color-primary); transition-duration: 0.6s, 0.4s; }
+  .work-card:hover .work-cta-pill { background: var(--color-primary); color: var(--color-on-primary); }
+  .work-card:hover .work-cta-pill svg { transform: translateX(3px); }
+  /* Spotlight: the other cards step back */
+  .work-grid:has(.work-card:hover) .work-card:not(:hover) { opacity: 0.55; filter: saturate(0.5); transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work-zoom { will-change: transform; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-surface,
+  .work-zoom { transform: none !important; }
+  .work-cta-pill svg { transition: none; }
+}
+
 /* ── Art gallery (/art): tiles, View cursor and full-screen viewer (ArtGallery.tsx) ── */
 .art-tile {
   --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%; --px: 0%; --py: 0%;
@@ -360,4 +458,22 @@ body {
   .art-cursor { display: none; }
   .lb-rise,
   .lb-fade { animation: none; }
+}
+
+/* App page call to action: gold pill, fills on hover (Hire Me stays the only filled gold button at rest) */
+.app-cta-pill {
+  border-radius: 9999px;
+  border: 1px solid rgb(212 176 106 / 0.6);
+  padding: 12px 20px;
+  font-family: var(--font-button);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.app-cta-pill:hover,
+.app-cta-pill:focus-visible {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }

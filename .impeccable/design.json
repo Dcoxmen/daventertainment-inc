@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T00:00:00Z",
+  "title": "Design System: Daventertainment Inc",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Seal Gold", "canonical": "#d4b06a", "tonalRamp": ["#332a1a", "#674e1e", "#926f2a", "#be9037", "#d0a95d", "#ddc088", "#ead9b8", "#f5f1eb"] },
+      "primary-fixed": { "role": "primary", "displayName": "Pale Seal Gold", "canonical": "#e8cc9a" },
+      "primary-container": { "role": "primary", "displayName": "Old Brass", "canonical": "#9a7840" },
+      "on-primary": { "role": "primary", "displayName": "Deep Umber", "canonical": "#1a0d00" },
+      "secondary": { "role": "secondary", "displayName": "Royal Signal Blue", "canonical": "#6d9cf0", "tonalRamp": ["#142139", "#0c3378", "#1249ab", "#175ede", "#417eec", "#74a1f1", "#acc7f6", "#e8eef7"] },
+      "secondary-fixed": { "role": "secondary", "displayName": "Ice Blue", "canonical": "#b8d4ff" },
+      "secondary-container": { "role": "secondary", "displayName": "Deep Royal", "canonical": "#2855c8" },
+      "tertiary": { "role": "tertiary", "displayName": "Crimson Ember", "canonical": "#e57888", "tonalRamp": ["#36171b", "#6f1523", "#9e1e31", "#cd2840", "#dd5064", "#e67f8e", "#f0b2bb", "#f6e9eb"] },
+      "tertiary-container": { "role": "tertiary", "displayName": "Oxblood", "canonical": "#8c1a2e" },
+      "background": { "role": "neutral", "displayName": "Midnight Navy", "canonical": "#0b1326", "tonalRamp": ["#060e20", "#0b1326", "#131b2e", "#171f33", "#222a3d", "#2d3449", "#31394d", "#444054"] },
+      "surface-container-lowest": { "role": "neutral", "displayName": "Abyss", "canonical": "#060e20" },
+      "on-surface": { "role": "neutral", "displayName": "Moonlight", "canonical": "#dae2fd" },
+      "on-surface-variant": { "role": "neutral", "displayName": "Mist", "canonical": "#c8bfcc" },
+      "outline": { "role": "neutral", "displayName": "Pewter", "canonical": "#8a8898" },
+      "outline-variant": { "role": "neutral", "displayName": "Dusk Line", "canonical": "#444054" },
+      "error": { "role": "error", "displayName": "Coral Alert", "canonical": "#ffb4ab" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "One page H1 per page, via PageIntro. 40px on phones, 64px desktop." },
+      "headline-lg": { "displayName": "Headline Large", "purpose": "Section headings. 32px on phones, 40px desktop." },
+      "headline-md": { "displayName": "Headline Medium", "purpose": "Card titles, mobile menu links, metric lines." },
+      "body-lg": { "displayName": "Body Large", "purpose": "Intros and descriptions on desktop, in Mist." },
+      "body-md": { "displayName": "Body", "purpose": "Default reading text and phone intros." },
+      "label": { "displayName": "Label (mono stamp)", "purpose": "Gold uppercase eyebrows, nav links, tags, form labels, footer." },
+      "button": { "displayName": "Button", "purpose": "All button text, Sora 600, sentence case." }
+    },
+    "shadows": [
+      { "name": "glass", "value": "background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1)", "purpose": "Cards, contact channels and the form panel." },
+      { "name": "gold-aura", "value": "0 0 25px color-mix(in srgb, #d4b06a 15%, transparent)", "purpose": "Soft halo for featured gold elements." },
+      { "name": "lifted-tile", "value": "0 40px 70px -30px rgb(0 0 0 / 0.8), 0 0 50px -12px rgb(212 176 106 / 0.35)", "purpose": "Art tiles on hover: deep drop plus gold rim glow." },
+      { "name": "viewer", "value": "0 50px 120px -40px rgb(0 0 0 / 0.9)", "purpose": "Full-screen art viewer image." },
+      { "name": "input-focus", "value": "0 4px 20px -10px color-mix(in srgb, #d4b06a 30%, transparent)", "purpose": "Gold underglow on focused fields." },
+      { "name": "floating-button", "value": "0 6px 20px rgba(0,0,0,0.45)", "purpose": "Bobbing creator buttons on phones." }
+    ],
+    "motion": [
+      { "name": "ease-expo-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default for tilts, reveals, viewer transitions and hairline draws." },
+      { "name": "ease-spring", "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "Pop-in of the View cursor." },
+      { "name": "duration-state", "value": "0.3s", "purpose": "Colour and border changes on hover and focus." },
+      { "name": "duration-tile", "value": "0.6s–1s", "purpose": "Tile tilt, zoom, glare and title underline." },
+      { "name": "bob", "value": "translateY 0 → -6px, 3.2s ease-in-out infinite", "purpose": "Floating creator buttons on phones." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "wide", "value": "min-width 768px, or landscape with max-height 500px" },
+      { "name": "short", "value": "max-height 500px" },
+      { "name": "tiny", "value": "max-width 767px, landscape, max-height 500px" },
+      { "name": "compact", "value": "max-width 767px and max-height 760px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one gold call to action per view: Hire Me, Send Message, Visit.",
+      "html": "<button class=\"ds-btn-primary\">Send Message</button>",
+      "css": ".ds-btn-primary { background: var(--color-primary, #d4b06a); color: var(--color-on-primary, #1a0d00); font-family: Sora, sans-serif; font-weight: 600; font-size: 16px; line-height: 1; padding: 14px 24px; border: none; border-radius: 8px; cursor: pointer; transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease; } .ds-btn-primary:hover { opacity: 0.85; } .ds-btn-primary:focus-visible { outline: 2px solid #e8cc9a; outline-offset: 3px; } .ds-btn-primary:active { transform: scale(0.98); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action beside a gold button, e.g. Back to work.",
+      "html": "<button class=\"ds-btn-outline\">View source</button>",
+      "css": ".ds-btn-outline { background: transparent; color: var(--color-on-surface, #dae2fd); font-family: Sora, sans-serif; font-weight: 600; font-size: 16px; line-height: 1; padding: 14px 24px; border: 1px solid var(--color-outline, #8a8898); border-radius: 8px; cursor: pointer; transition: color 0.3s ease, border-color 0.3s ease; } .ds-btn-outline:hover, .ds-btn-outline:focus-visible { color: var(--color-primary, #d4b06a); border-color: var(--color-primary, #d4b06a); outline: none; }"
+    },
+    {
+      "name": "Gold Pill Button",
+      "kind": "button",
+      "refersTo": "button-pill-gold",
+      "description": "Rounded gold-outline action used on the radio dial (Watch the full mix).",
+      "html": "<button class=\"ds-btn-pill\">Watch the full mix</button>",
+      "css": ".ds-btn-pill { background: transparent; color: var(--color-primary, #d4b06a); font-family: Sora, sans-serif; font-weight: 600; font-size: 16px; line-height: 1; padding: 12px 20px; border: 1px solid rgb(212 176 106 / 0.5); border-radius: 9999px; cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease; } .ds-btn-pill:hover, .ds-btn-pill:focus-visible { background: var(--color-primary, #d4b06a); color: var(--color-on-primary, #1a0d00); outline: none; }"
+    },
+    {
+      "name": "Glass Input",
+      "kind": "input",
+      "refersTo": "input-glass",
+      "description": "Contact form field with a mono label and a gold focus underglow.",
+      "html": "<label class=\"ds-label\" for=\"ds-email\">Email</label><input id=\"ds-email\" class=\"ds-input\" type=\"email\" placeholder=\"you@company.com\">",
+      "css": ".ds-label { display: block; margin-bottom: 8px; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 500; letter-spacing: 0.05em; color: var(--color-on-surface-variant, #c8bfcc); } .ds-input { width: 100%; padding: 14px 16px; background: rgba(6,14,32,0.6); color: var(--color-on-surface, #dae2fd); border: 1px solid rgba(149,142,160,0.2); border-radius: 8px; font-family: Inter, sans-serif; font-size: 16px; transition: all 0.3s ease; } .ds-input:focus { outline: none; border-color: var(--color-primary, #d4b06a); box-shadow: 0 4px 20px -10px rgb(212 176 106 / 0.3); }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Static mono tag for an app's tools and the story's skills.",
+      "html": "<span class=\"ds-tag\">Next.js</span><span class=\"ds-tag\">Claude</span>",
+      "css": ".ds-tag { display: inline-block; margin: 0 8px 8px 0; padding: 4px 12px; background: var(--color-surface-container-high, #222a3d); color: var(--color-on-surface, #dae2fd); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; }"
+    },
+    {
+      "name": "Work Card",
+      "kind": "card",
+      "refersTo": "card-glass",
+      "description": "Glass card with a 16:9 image well; border and title turn gold on hover.",
+      "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-card-img\"></span><span class=\"ds-card-body\"><span class=\"ds-card-client\">page-score.com</span><span class=\"ds-card-title\">PageScore</span><span class=\"ds-card-metric\"><b>1k</b> active users</span></span></a>",
+      "css": ".ds-card { display: block; max-width: 420px; overflow: hidden; text-decoration: none; color: var(--color-on-surface, #dae2fd); background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; transition: border-color 0.3s ease; } .ds-card-img { display: block; aspect-ratio: 16/9; background: var(--color-surface-container-low, #131b2e); } .ds-card-body { display: block; padding: 24px; } .ds-card-client { display: block; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--color-secondary, #6d9cf0); } .ds-card-title { display: block; font-family: Sora, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.3; transition: color 0.3s ease; } .ds-card-metric { display: block; margin-top: 8px; font-family: Inter, sans-serif; color: var(--color-on-surface-variant, #c8bfcc); } .ds-card-metric b { color: var(--color-primary, #d4b06a); } .ds-card:hover, .ds-card:focus-visible { border-color: rgb(212 176 106 / 0.5); outline: none; } .ds-card:hover .ds-card-title { color: var(--color-primary, #d4b06a); }"
+    },
+    {
+      "name": "Main Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Mono nav links; hover and current page in Seal Gold; gold Hire Me at the end.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Work</a><a href=\"#\">About</a><a href=\"#\">Music</a><a href=\"#\">Visuals</a><a class=\"ds-nav-cta\" href=\"#\">Hire Me</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 28px; padding: 16px 24px; background: rgb(11 19 38 / 0.9); border-bottom: 1px solid rgba(255,255,255,0.1); } .ds-nav a { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 500; letter-spacing: 0.05em; color: var(--color-on-surface, #dae2fd); text-decoration: none; transition: color 0.3s ease; } .ds-nav a:hover, .ds-nav a[aria-current=page] { color: var(--color-primary, #d4b06a); } .ds-nav a.ds-nav-cta { margin-left: auto; padding: 10px 16px; border-radius: 8px; background: var(--color-primary, #d4b06a); color: var(--color-on-primary, #1a0d00); font-family: Sora, sans-serif; font-weight: 600; letter-spacing: 0; }"
+    },
+    {
+      "name": "Page Intro",
+      "kind": "custom",
+      "refersTo": "display",
+      "description": "Gold mono eyebrow, heavy Sora headline, Mist intro: the top of every plain page.",
+      "html": "<div class=\"ds-intro\"><p class=\"ds-eyebrow\">Featured work</p><h1 class=\"ds-h1\">Apps built for real businesses.</h1><p class=\"ds-lede\">AI assistants, audit engines, analytics platforms, and SaaS products.</p></div>",
+      "css": ".ds-intro { max-width: 48rem; } .ds-eyebrow { margin: 0 0 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-primary, #d4b06a); } .ds-h1 { margin: 0; font-family: Sora, sans-serif; font-weight: 800; font-size: 48px; line-height: 1.08; letter-spacing: -0.02em; color: var(--color-on-surface, #dae2fd); } .ds-lede { margin: 20px 0 0; font-family: Inter, sans-serif; font-size: 18px; line-height: 1.6; color: var(--color-on-surface-variant, #c8bfcc); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Midnight Seal",
+    "overview": "The whole site grows out of the Daventertainment seal: a round badge with a gold rim and a blue and crimson face, set on a deep navy night. Gold is the seal's metal. It marks what is genuine and what to act on, and it is the voice of the call to action. Blue and crimson are the two halves of the face, used as signals, never as surfaces. Everything else is night: layered navy surfaces, frosted glass, and faint gold and blue light at the edges.\n\nThe home page is ceremonial. The 3D seal turns, flips, stamps and transforms through the story, and the interface steps back so it can perform. Plain pages are calm and fast. They are generous dark space, a mono label, a heavy Sora headline and quiet glass cards, and the work itself (app covers, artworks, video) supplies the colour. Components should feel tactile and alive. They respond to the hand with lift, glow and light, as the art tiles already do, but they never compete with the seal or the work.\n\nThe site is dark only. There is no light theme.",
+    "keyCharacteristics": [
+      "Navy night base (#0b1326) with tonal navy layers instead of grey",
+      "Gold as the single action colour; blue and crimson as signal accents",
+      "Sora 800 headlines, tight tracking; JetBrains Mono uppercase labels as the \"stamp\" voice",
+      "Frosted glass cards with hairline white borders",
+      "Tactile response: tilt, glare, gold glow, gold hairline underline on hover",
+      "Motion with expo-out easing; everything has a reduced-motion fallback"
+    ],
+    "rules": [
+      { "name": "The Seal Gold Rule", "body": "Gold is the only colour of action. One filled gold button per view; everything else is outline, glass or text. If two things on a screen are filled gold, one of them is wrong.", "section": "colors" },
+      { "name": "The Signal Rule", "body": "Blue and crimson are signals, not surfaces. They colour text, thin rules, dots and glows, never large fills or card backgrounds.", "section": "colors" },
+      { "name": "The Night Rule", "body": "No pure black (#000) and no pure white (#fff) in UI. Darks are navy, lights are Moonlight.", "section": "colors" },
+      { "name": "The Stamp Rule", "body": "Every page title gets a JetBrains Mono uppercase eyebrow in Seal Gold directly above it. The eyebrow names the section (\"Featured work\", \"Contact\"); the headline makes the claim.", "section": "typography" },
+      { "name": "The One Display Rule", "body": "One display-size headline per page. Everything below it steps down to headline sizes.", "section": "typography" },
+      { "name": "The Light-Not-Shadow Rule", "body": "Elevation on dark navy is shown with light: glass, a hairline border and a gold glow. Never use grey drop shadows at rest.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep Seal Gold (#d4b06a) for action and emphasis: one filled gold button per view, with Deep Umber (#1a0d00) text.",
+      "Do put a JetBrains Mono uppercase eyebrow in Seal Gold above every page title.",
+      "Do build depth with glass, hairline white borders (10%) and gold glow, on navy layers.",
+      "Do make interactive elements respond physically: lift, tilt, glow or a gold hairline, using expo-out easing (`cubic-bezier(0.22, 1, 0.36, 1)`).",
+      "Do give every motion a `prefers-reduced-motion` fallback, and check the home story in its phone, wide and short layouts.",
+      "Do use circles for anything that echoes the seal: dial, play controls, creator buttons, cursor."
+    ],
+    "donts": [
+      "Don't add a light theme; the site is dark only.",
+      "Don't use blue or crimson as card or button fills; they are signals.",
+      "Don't use pure black or pure white, or grey drop shadows at rest.",
+      "Don't load fonts from Google Fonts at build time; they are self-hosted.",
+      "Don't replace the 3D seal on the home page with a flat logo, or put cannabis or print-on-demand art anywhere on the site."
+    ]
+  }
+}
