@@ -219,7 +219,7 @@ export default function AvatarChat({ headshot }: { headshot: string }) {
             {error}
           </p>
         )}
-        <p className="text-[12px] leading-snug text-on-surface-variant">
+        <p className="text-[13px] leading-snug text-on-surface-variant">
           An AI avatar of me that answers from my public portfolio. Calls use your microphone, last up to 5
           minutes, and are processed by LemonSlice. Please don&apos;t share personal information.
         </p>

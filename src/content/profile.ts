@@ -3,11 +3,14 @@ export const HEADSHOT = "/headshot-avatar.webp";
 // Add this file to public/ and the download link appears on the About page.
 export const RESUME_FILE = "David_Cox_Resume_2026.pdf";
 
-export const STATS = [
-  { value: "99.8%", label: "Uptime stability" },
-  { value: "1.2M", label: "Lines committed" },
+// Results already published on the site; each linked stat opens the app that produced it.
+export const STATS: { value: string; label: string; href?: string }[] = [
+  { value: "20+", label: "years building for the web" },
+  { value: "1k", label: "active users on PageScore", href: "/work/pagescore" },
+  { value: "85%", label: "report automation with the data dashboard", href: "/work/data-analytics-dashboard" },
 ];
 
+// Current roles first, then by end date.
 export const EXPERIENCE = [
   {
     role: "Full-Stack Web Engineer",
@@ -17,18 +20,18 @@ export const EXPERIENCE = [
       "E-commerce platform development, AI-enhanced workflows, SEO, and conversion optimization. Grew website traffic 110% through redesigns that combined UX, SEO, and content strategy.",
   },
   {
-    role: "Teaching Director Assistant, MERN Stack Coding Bootcamp",
-    company: "UC Irvine Continuing Education",
-    dates: "2019 – 2024",
-    summary:
-      "Coaching and curriculum delivery for a 24-week full-stack bootcamp, mentoring 24+ students per cohort with 5/5 student satisfaction ratings.",
-  },
-  {
     role: "Full-Stack Engineer / CEO",
     company: "Daventertainment Inc",
     dates: "2016 – Present",
     summary:
       "Web development, content marketing, and SEO for clients across entertainment, retail, and services, growing client website traffic an average of 40%.",
+  },
+  {
+    role: "Teaching Director Assistant, MERN Stack Coding Bootcamp",
+    company: "UC Irvine Continuing Education",
+    dates: "2019 – 2024",
+    summary:
+      "Coaching and curriculum delivery for a 24-week full-stack bootcamp, mentoring 24+ students per cohort with 5/5 student satisfaction ratings.",
   },
   {
     role: "Front-End Engineer (Contract)",
@@ -51,22 +54,29 @@ export const EDUCATION = [
   "Music & Art Technology, Orange Coast College",
 ];
 
-export const SERVICES = [
+// `proof` links a service to the app that shows it in practice.
+export const SERVICES: {
+  group: string;
+  items: { title: string; description: string; proof?: { href: string; label: string } }[];
+}[] = [
   {
     group: "Full Stack Engineering",
     items: [
       {
         title: "Advanced React Systems",
+        proof: { href: "/work/bundle-builder", label: "Bundle Builder" },
         description:
           "High-performance, scalable web applications with Next.js, TypeScript, and state management architectures that endure.",
       },
       {
         title: "Scalable Node.js APIs",
+        proof: { href: "/work/thejoyfactory-website", label: "The Joy Factory Website" },
         description:
           "Event-driven microservices and RESTful/GraphQL APIs optimized for high throughput and low latency.",
       },
       {
         title: "Cloud & Analytics Infrastructure",
+        proof: { href: "/work/data-analytics-dashboard", label: "Data Management & Analytics Dashboard" },
         description:
           "GCP data environments that connect BigQuery and Looker Studio to surface GA4 analytics through conversational interfaces.",
       },
@@ -77,11 +87,13 @@ export const SERVICES = [
     items: [
       {
         title: "AEO Optimization",
+        proof: { href: "/work/pagescore", label: "PageScore" },
         description:
           "Content and architecture optimized so platforms are indexed and surfaced accurately by LLM-powered answer engines.",
       },
       {
         title: "AI-Powered Web Analysis",
+        proof: { href: "/work/pagescore", label: "PageScore" },
         description:
           "AI pipelines that audit web properties and generate structured technical reports with actionable intelligence.",
       },

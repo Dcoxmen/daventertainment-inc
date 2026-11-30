@@ -477,3 +477,110 @@ body {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
+
+/* ── Plain pages ((site)/layout.tsx main): balanced headings, no lone last words, gold keyboard focus ── */
+.site-main :where(h1, h2, h3, h4) { text-wrap: balance; }
+.site-main :where(p, li) { text-wrap: pretty; }
+:where(header, .site-main, footer) :where(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ── About page (about/page.tsx) ── */
+.about-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 14px 22px;
+  font-family: var(--font-button);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.about-btn-gold { border: 1px solid rgb(212 176 106 / 0.6); color: var(--color-primary); }
+.about-btn-gold:hover { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.about-btn-quiet { border: 1px solid var(--color-outline); color: var(--color-on-surface); }
+.about-btn-quiet:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+/* Cards: same glass as /work. Linked cards lift flat with a gold edge; the link itself stays still. */
+.about-surface {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.about-card { display: block; height: 100%; border-radius: 12px; }
+.about-card:focus-visible { outline: none; }
+.about-card:focus-visible .about-surface { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgb(212 176 106 / 0.35); }
+.about-title {
+  background: linear-gradient(var(--color-primary), var(--color-primary)) left bottom / 0% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.about-proof {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-code-label);
+  font-size: 13px;
+  color: var(--color-secondary);
+  transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.about-proof svg { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.about-card:focus-visible .about-title { background-size: 100% 1px; color: var(--color-primary); }
+.about-card:focus-visible .about-proof { color: var(--color-primary); }
+
+@media (hover: hover) and (pointer: fine) {
+  .about-card:hover .about-surface {
+    transform: translateY(-3px);
+    border-color: rgb(212 176 106 / 0.55);
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8), 0 0 40px -14px rgb(212 176 106 / 0.35);
+    transition-duration: 0.6s, 0.5s, 0.5s;
+  }
+  .about-card:hover .about-title { background-size: 100% 1px; color: var(--color-primary); transition-duration: 0.6s, 0.4s; }
+  .about-card:hover .about-proof { color: var(--color-primary); }
+  .about-card:hover .about-proof svg { transform: translateX(3px); }
+}
+
+/* FAQ: collapsible; the answers stay in the page and in the FAQPage structured data */
+.faq-item {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  transition: border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-item[open] { border-color: rgb(212 176 106 / 0.4); }
+.faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.faq-question::-webkit-details-marker { display: none; }
+.faq-question:hover h3 { color: var(--color-primary); }
+.faq-question h3 { transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.faq-icon { color: var(--color-primary); transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.faq-item[open] .faq-icon { transform: rotate(45deg); }
+.faq-answer { padding: 0 20px 20px; }
+
+/* Closing call to action, matching the /work "Your project here." card */
+.about-cta {
+  border-radius: 12px;
+  padding: 32px;
+  background: radial-gradient(circle at 0% 0%, rgb(212 176 106 / 0.1), transparent 60%), rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgb(212 176 106 / 0.45);
+}
+@media (min-width: 768px) { .about-cta { padding: 48px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .about-surface { transform: none !important; }
+  .about-proof svg, .faq-icon { transition: none; }
+}

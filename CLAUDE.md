@@ -289,6 +289,13 @@ Source of truth: `src/content/apps.ts`. Each app has two images in `public/work/
   - Covers: new framed navy covers `bundle-builder-flow-cover.webp` (three of David's Bundle Builder screens, sources copied to `scripts/work-images/source/`), `pagescore-framed-cover.webp`, `data-management-dashboard-framed-cover.webp` (`panel()` and `framed()` in `make.mjs`). Badges and old covers untouched. Dashboard still shows placeholder text ("Bunga Rai", duplicate AirFlex row)
   - Checked: smoke test before and after (44 page loads at 4 sizes, home story scroll, radio across /work navigation, video pauses radio, avatar button) unchanged; production build passes; detector 0 findings. Pre-existing: `/music` logs a hydration mismatch in dev (was there before)
   - Dev gotcha on this machine: CSS edits to `globals.css` did not hot reload; stop the dev server, delete `.next/dev`, restart
+- **2026-11-30 (later)** — `/about` critique (22/32) and all 5 fixes, at David's request (**not committed yet**):
+  - Download Resume is now a gold outline button with "PDF · 4.4 MB" and a `download` attribute (Hire Me stays the only filled gold button). Closing "Have a project or a role in mind?" block after the FAQ, styled like the /work CTA card
+  - Stats: 99.8% uptime and 1.2M lines (David chose to replace them) became 20+ years, 1k PageScore users and 85% report automation, the last two linked to their app pages (`STATS` in `profile.ts`)
+  - Service cards link to proof (`proof` in `SERVICES`): React → Bundle Builder, Node.js → The Joy Factory Website, Cloud & Analytics → dashboard, AEO and Web Analysis → PageScore. Autonomous AI Agents has no link (no app is clearly an agent). Linked cards lift with a gold edge on hover. Looker Studio kept in the services (general skill, also in llms.txt and avatar knowledge)
+  - FAQ is collapsible (`<details>`); "the contact form" in the last answer links to /contact; FAQPage JSON-LD unchanged
+  - Experience order: current roles first (Joy Factory 2021, Daventertainment 2016), then by end date. **David to confirm the order**
+  - Plain pages: footer now lines up with the page content; gold keyboard focus ring on links and buttons; balanced headings and no lone last words (`.site-main` rules in `globals.css`); page intros capped at 65 characters per line; avatar privacy note 12px → 13px
 
 ## Contact Form — Implementation Notes
 

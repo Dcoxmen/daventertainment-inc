@@ -14,7 +14,7 @@ export default function PageIntro({ label, title, children }: PageIntroProps) {
         {title}
       </h1>
       {children && (
-        <p className="mt-5 text-body-md text-on-surface-variant md:text-body-lg">
+        <p className="mt-5 max-w-[65ch] text-body-md text-on-surface-variant md:text-body-lg">
           {children}
         </p>
       )}
