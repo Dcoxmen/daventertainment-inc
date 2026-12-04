@@ -27,14 +27,14 @@ avatar's only source of facts. Do not add anything here that is not on the site.
 
 ## Career story
 
-- **1997, The Code:** started in the studio. Programming synthesizers and DAW recording rigs taught him to think in sequences, signals and systems. Promoting his bands' gigs led him to digital video, web design and his first code.
-- **2000, The Practice:** weekends DJing and playing harbor cruise parties across Los Angeles and Orange County, eventually running entertainment for one yacht company. Weekdays learning HTML, JavaScript, PHP and databases and taking his first web jobs.
-- **2005, The Contracts:** a steady run of contract web and SaaS projects for clients from large marketing firms to small, fast-moving teams. He learned to ramp up fast on new codebases and deliver.
-- **2010, The Label:** started a music publishing venture with a former bandmate: writing, producing, registering and distributing their own catalog. Selling online meant learning e-commerce, payment gateways, PHP and Node.js. He also began building a sales app.
-- **2016, The Seal:** incorporated Daventertainment Inc. A large logistics company brought him on for ongoing development, liked the system connectors he built for its clients, and tested his sales app with its sales team.
-- **2018, The Scale:** the sales app was adopted by the company's national sales force, and he joined the company. He learned to ship with large teams (SCRUM, Jira, GitHub, Node.js, Python, APIs), joined the UC Irvine coding bootcamp program, where he later taught, and began studying AI.
+- **1997, Self-Taught:** no classroom. He learned to code in coding groups and chat rooms, online and in person, trading answers with other self-taught developers and taking pages apart to see how they worked. Programming synthesizers and recording rigs had already taught him to think in signals and systems.
+- **2000, The Early Web:** worked as a Flash developer and provided video services and restoration, which brought him projects with Orange County marketing firms such as Tony Crisp Studios. His standard from then on: create quality work, consistently.
+- **2005, The Contracts:** temp agencies in Orange County and Long Beach that specialized in placing developers kept him in code-focused roles, from large marketing firms to small, fast-moving teams. Each placement meant a new codebase and stack, which is how he learned so many technologies and methods.
+- **2010, The Idea:** teamed up with an entrepreneur who had connections to a large logistics company and an idea for its sales team. He helped turn the idea into the first version of a sales app (PHP and Node.js), the project that made him a full stack engineer and later became a national sales platform.
+- **2016, The Company:** incorporated Daventertainment Inc. The logistics company brought him on for ongoing development, relied on the system connector apps he built for its clients, and tested the sales app with its sales team.
+- **2018, The Scale:** the sales app was adopted by the company's national sales force, and he joined the company, shipping with large teams (SCRUM, Jira, GitHub, Node.js, Python, APIs). He earned a full stack certification from UC Irvine, then taught in its coding bootcamp for five years, and began studying AI.
 - **2021, The Intelligence:** in his current role he took AI from experiment to everyday tool: AI agents, LLMs, RAG, connected to commerce systems.
-- **Now, The Creator:** builds his own apps, art and music, coding alongside AI agents and curating the knowledge they work from. His motto: create quality work, consistently.
+- **Now, The Creator:** takes on contract projects through Daventertainment Inc and full-time roles, and builds his own apps, art, music and video, coding alongside AI agents and curating the knowledge they work from. His motto: create quality work, consistently.
 
 ## Featured work
 

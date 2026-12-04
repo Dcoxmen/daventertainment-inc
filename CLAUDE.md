@@ -310,6 +310,16 @@ Source of truth: `src/content/apps.ts`. Each app has two images in `public/work/
   - **Waiting on David:** self-hosting a ~2–3 MB copy of the aXtion film (hotlinked from thejoyfactory.com, 16.4 MB on phones) needs his confirmation that he can republish it. Intro paragraph ("Fight AI slop…") left as David wrote it
 - **2026-11-30 (deployed)** — /work (`05edb47`), /about (`d9c3983`), /contact (`9c10d55`) and /videos (`f9dca1d`) **deployed at David's request** (main fast-forwarded to `f9dca1d`, live in ~50 s). Live check passed: all pages 200 (/art 308 to /visuals), safety check at 4 sizes with no console errors (the /music hydration warning is dev only), radio across /work navigation, video pauses radio, avatar button present. Paused here. Remaining pages to critique: /music, /visuals, /studio (placeholder), home (last). Open: David to review caption wording, confirm aXtion rights, review /work card summaries, confirm /about Experience order, send one real contact form test
 
+- **2026-12-04** — **Home story rewritten** at David's request (committed on the branch, **not deployed**): from his personal/music story to a professional one about how the business grew, with the theme "what I lack in education I know with experience". Chapter ids and 3D visuals unchanged; copy in `src/content/story.ts`. David approved it on localhost:
+  - 1997 **Self-Taught**: learned in coding groups and chat rooms, online and in person
+  - 2000 **The Early Web**: Flash developer, video services and restoration, Orange County marketing firms such as Tony Crisp Studios. No music, yacht or boat references (David: "no more boat references")
+  - 2005 The Contracts: temp agencies in Orange County and Long Beach that placed developers in code-focused roles, which is how he learned so many technologies and methods
+  - 2010 **The Idea**: teamed with an entrepreneur who had connections to a large logistics company and an idea for its sales team; David built the first sales app (PHP, Node.js). The bandmate and music publishing venture are out of the story
+  - 2016 **The Company**: "the logistics company signed on"; 2018 adds the UC Irvine certification and five years teaching; 2021 adds the 110% traffic growth; Now says available for contract and full-time
+  - Avatar knowledge updated to match. **David to paste `scripts/avatar/lemonslice-prompt.txt` into LemonSlice**
+  - Checked at all 8 test sizes (the first 2005 draft ran into the 3D windows at 375×667 and was trimmed); no console errors
+  - **Open:** confirm spelling "Tony Crisp Studios" and that the 2010 app was PHP and Node.js (app page lists PHP, JavaScript, HTML, PostgreSQL). The 2000 visual is still a vinyl record on a night harbor (offered: early browser window with a Flash intro, or a film reel being restored). /about still lists Hornblower Cruises 2000–2020 and the FAQ says "live entertainment": keep or remove?
+
 ## Contact Form — Implementation Notes
 
 - **Service:** formsubmit.co (free, no account needed)
