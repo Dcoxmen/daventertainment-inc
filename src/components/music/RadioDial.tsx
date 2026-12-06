@@ -20,9 +20,12 @@ const BAR_COUNT = 72;
 const pad = (n: number) => String(n + 1).padStart(2, "0");
 const wrap = (i: number) => ((i % COUNT) + COUNT) % COUNT;
 
+// Rounded so the server and the browser write identical SVG attributes (their trig differs in the last digit).
+const round = (n: number) => Math.round(n * 100) / 100;
+
 function polar(radius: number, degrees: number) {
   const rad = ((degrees - 90) * Math.PI) / 180;
-  return { x: C + radius * Math.cos(rad), y: C + radius * Math.sin(rad) };
+  return { x: round(C + radius * Math.cos(rad)), y: round(C + radius * Math.sin(rad)) };
 }
 
 // Turn the knob the short way round, so 12 → 1 doesn't spin backwards.
@@ -32,7 +35,7 @@ function nearestTurn(current: number, degrees: number) {
 }
 
 export default function RadioDial() {
-  const { status, station, toggle, tune, unlock, analyser } = usePlayer();
+  const { status, problem, station, toggle, tune, unlock, analyser } = usePlayer();
   const [preview, setPreview] = useState<number | null>(null);
   const [turn, setTurn] = useState(station * STEP);
   const [dragging, setDragging] = useState(false);
@@ -89,6 +92,14 @@ export default function RadioDial() {
   }
 
   function onKeyDown(event: React.KeyboardEvent) {
+    // Space or Enter: tune to a pending choice right away, otherwise play or pause.
+    if (event.key === " " || event.key === "Enter") {
+      event.preventDefault();
+      clearTimeout(keyTimer.current);
+      if (preview !== null) select(preview);
+      else toggle();
+      return;
+    }
     const from = preview ?? station;
     const next =
       event.key === "ArrowRight" || event.key === "ArrowUp" ? from + 1
@@ -151,75 +162,78 @@ export default function RadioDial() {
 
   return (
     <div className="grid items-center gap-10 md:grid-cols-[minmax(0,420px)_1fr] md:gap-16">
-      <div
-        ref={dial}
-        role="slider"
-        tabIndex={0}
-        aria-label="Station dial"
-        aria-valuemin={1}
-        aria-valuemax={COUNT}
-        aria-valuenow={shown + 1}
-        aria-valuetext={`Station ${shown + 1}: ${current.title}`}
-        onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        className="relative mx-auto aspect-square w-full max-w-[420px] cursor-grab touch-none rounded-full outline-none select-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
-      >
-        <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
-        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden className="absolute inset-0 size-full">
-          <defs>
-            <radialGradient id="knob" cx="40%" cy="35%" r="75%">
-              <stop offset="0%" stopColor="#2d3449" />
-              <stop offset="100%" stopColor="#0b1326" />
-            </radialGradient>
-          </defs>
-          <circle cx={C} cy={C} r={C - 4} fill="none" stroke="rgba(255,255,255,0.08)" />
-          {STATIONS.map((s, i) => {
-            const degrees = i * STEP;
-            const t1 = polar(158, degrees);
-            const t2 = polar(166, degrees);
-            const label = polar(LABEL_R, degrees);
-            const active = i === shown;
-            return (
-              <g key={s.id}>
-                <line x1={t1.x} y1={t1.y} x2={t2.x} y2={t2.y} stroke={active ? "#d4b06a" : "rgba(255,255,255,0.25)"} strokeWidth={2} />
-                <text
-                  x={label.x}
-                  y={label.y}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  className="font-code-label"
-                  fontSize={13}
-                  fill={active ? "#d4b06a" : "#c8bfcc"}
-                  fontWeight={active ? 700 : 400}
-                >
-                  {pad(i)}
-                </text>
-              </g>
-            );
-          })}
-          <g
-            style={{
-              transform: `rotate(${turn}deg)`,
-              transformOrigin: "50% 50%",
-              transition: dragging ? "none" : "transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1)",
-            }}
-          >
-            <circle cx={C} cy={C} r={KNOB_R} fill="url(#knob)" stroke="rgba(212,176,106,0.55)" strokeWidth={2} />
-            <circle cx={C} cy={C} r={KNOB_R - 8} fill="none" stroke="rgba(255,255,255,0.06)" strokeDasharray="2 6" />
-            <line x1={pointer.a.x} y1={pointer.a.y} x2={pointer.b.x} y2={pointer.b.y} stroke="#d4b06a" strokeWidth={4} strokeLinecap="round" />
-          </g>
-        </svg>
+      <div className="relative mx-auto aspect-square w-full max-w-[420px]">
+        <div
+          ref={dial}
+          role="slider"
+          tabIndex={0}
+          aria-label="Station dial"
+          aria-valuemin={1}
+          aria-valuemax={COUNT}
+          aria-valuenow={shown + 1}
+          aria-valuetext={`Station ${shown + 1}: ${current.title}`}
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          className="absolute inset-0 cursor-grab touch-none rounded-full outline-none select-none focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
+        >
+          <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
+          <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden className="absolute inset-0 size-full">
+            <defs>
+              <radialGradient id="knob" cx="40%" cy="35%" r="75%">
+                <stop offset="0%" stopColor="#2d3449" />
+                <stop offset="100%" stopColor="#0b1326" />
+              </radialGradient>
+            </defs>
+            <circle cx={C} cy={C} r={C - 4} fill="none" stroke="rgba(255,255,255,0.08)" />
+            {STATIONS.map((s, i) => {
+              const degrees = i * STEP;
+              const t1 = polar(158, degrees);
+              const t2 = polar(166, degrees);
+              const label = polar(LABEL_R, degrees);
+              const active = i === shown;
+              return (
+                <g key={s.id}>
+                  <line x1={t1.x} y1={t1.y} x2={t2.x} y2={t2.y} stroke={active ? "#d4b06a" : "rgba(255,255,255,0.25)"} strokeWidth={2} />
+                  <text
+                    x={label.x}
+                    y={label.y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    className="font-code-label"
+                    fontSize={13}
+                    fill={active ? "#d4b06a" : "#c8bfcc"}
+                    fontWeight={active ? 700 : 400}
+                  >
+                    {pad(i)}
+                  </text>
+                </g>
+              );
+            })}
+            <g
+              style={{ transform: `rotate(${turn}deg)`, transformOrigin: "50% 50%" }}
+              className={dragging ? undefined : "transition-transform duration-[450ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"}
+            >
+              <circle cx={C} cy={C} r={KNOB_R} fill="url(#knob)" stroke="rgba(212,176,106,0.55)" strokeWidth={2} />
+              <circle cx={C} cy={C} r={KNOB_R - 8} fill="none" stroke="rgba(255,255,255,0.06)" strokeDasharray="2 6" />
+              <line x1={pointer.a.x} y1={pointer.a.y} x2={pointer.b.x} y2={pointer.b.y} stroke="#d4b06a" strokeWidth={4} strokeLinecap="round" />
+            </g>
+          </svg>
+        </div>
+        {/* A sibling of the slider, not a child: screen readers flatten a slider's contents. */}
         <button
           type="button"
-          onPointerDown={(event) => event.stopPropagation()}
           onClick={toggle}
           aria-label={playing ? "Pause radio" : "Play radio"}
-          className="absolute top-1/2 left-1/2 grid size-[22%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary text-on-primary shadow-lg shadow-black/40 transition-transform hover:scale-105"
+          className={`absolute top-1/2 left-1/2 grid size-[22%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-primary transition-[background-color,color,box-shadow] duration-300 ${
+            playing
+              ? "bg-primary text-on-primary shadow-[0_0_32px_-4px_rgb(212_176_106/0.55)]"
+              : "bg-surface-container-low text-primary hover:bg-primary/15"
+          }`}
         >
-          {status === "loading" ? <span className="size-5 animate-spin rounded-full border-2 border-on-primary border-t-transparent" /> : playing ? <PauseIcon className="size-7" /> : <PlayIcon className="size-7 translate-x-0.5" />}
+          {status === "loading" ? <span className="size-5 animate-spin rounded-full border-2 border-on-primary border-t-transparent motion-reduce:animate-none" /> : playing ? <PauseIcon className="size-7" /> : <PlayIcon className="size-7 translate-x-0.5" />}
         </button>
       </div>
 
@@ -228,11 +242,35 @@ export default function RadioDial() {
           Station {pad(shown)} / {COUNT} ·{" "}
           {preview !== null ? "Release to tune" : status === "loading" ? "Tuning…" : playing ? "On air" : "Off air"}
         </p>
-        <h2 className="mt-3 font-display text-[32px] leading-tight font-extrabold tracking-tight md:text-[44px]" aria-live="polite">
+        <h2 className="mt-3 font-display text-[32px] leading-tight font-extrabold tracking-tight md:text-[44px]">
           {current.title}
         </h2>
+        {/* Announces settled changes only, not every station the dial passes. */}
+        <p role="status" className="sr-only">
+          {preview === null && status === "on" ? `Now playing: ${current.title}` : ""}
+        </p>
+        {problem && (
+          <p role="alert" className="mt-4 rounded-lg border border-tertiary/50 px-4 py-3 text-body-md text-on-surface">
+            {problem === "load" ? (
+              <>
+                Couldn&apos;t tune in to this station.{" "}
+                <button type="button" onClick={() => select(station)} className="font-semibold text-primary underline underline-offset-4">
+                  Try again
+                </button>
+              </>
+            ) : (
+              <>
+                This browser can&apos;t play the radio.{" "}
+                <a href={current.youtube} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-4">
+                  Listen on YouTube ↗
+                </a>
+              </>
+            )}
+          </p>
+        )}
         <p className="mt-3 text-body-md text-on-surface-variant">
-          A loop from the full song. Turn the dial to switch stations; the music keeps playing while you look around the site.
+          Each station is a seamless loop from one of my songs, played by a custom Web Audio player that keeps the music
+          going while you look around the site.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button
@@ -255,7 +293,7 @@ export default function RadioDial() {
             href={current.youtube}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-primary/50 px-5 py-3 font-button text-button text-primary transition-colors hover:bg-primary hover:text-on-primary"
+            className="inline-flex min-h-11 items-center rounded-full border border-primary/50 px-5 font-button text-button text-primary transition-colors hover:border-primary hover:bg-primary/10"
           >
             Hear the full song on YouTube ↗
           </a>
@@ -272,7 +310,7 @@ export default function RadioDial() {
               >
                 <span className="w-6 font-code-label text-[13px] text-primary">{pad(i)}</span>
                 <span className="flex-1 truncate">{s.title}</span>
-                {i === station && playing && <span className="font-code-label text-[11px] uppercase">On air</span>}
+                {i === station && playing && <span className="font-code-label text-[13px] uppercase">On air</span>}
               </button>
             </li>
           ))}

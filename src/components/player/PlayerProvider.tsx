@@ -8,6 +8,8 @@ import { claim, release } from "./mediaFocus";
 // while visitors move between pages. The home story and the /music dial both drive it.
 
 export type PlayerStatus = "off" | "loading" | "on";
+/** Why the radio couldn't start: a station failed to load, or the browser has no Web Audio. */
+export type PlayerProblem = "load" | "unsupported" | null;
 
 type Playing = { source: AudioBufferSourceNode; gain: GainNode };
 
@@ -22,13 +24,14 @@ type Engine = {
 
 type Player = {
   status: PlayerStatus;
+  problem: PlayerProblem;
   station: number;
   /** True once the visitor has started the radio on this visit. */
   started: boolean;
   toggle: () => void;
   tune: (index: number) => void;
-  /** Call inside a click or key handler before a delayed tune, so browsers allow audio. */
-  unlock: () => void;
+  /** Call inside a click or key handler before a delayed tune, so browsers allow audio. False without Web Audio. */
+  unlock: () => boolean;
   /** Home story: 0 = muffled, 1 = fully open. null removes the effect. */
   setFilter: (progress: number | null) => void;
   analyser: () => AnalyserNode | null;
@@ -50,6 +53,7 @@ export function usePlayer() {
 
 export default function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatusState] = useState<PlayerStatus>("off");
+  const [problem, setProblem] = useState<PlayerProblem>(null);
   const [station, setStationState] = useState(0);
   const [started, setStarted] = useState(false);
   const engine = useRef<Engine | null>(null);
@@ -71,6 +75,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
 
   const ensureEngine = useCallback(() => {
     if (engine.current) return engine.current;
+    if (typeof AudioContext === "undefined") return null;
     const context = new AudioContext();
     const filter = context.createBiquadFilter();
     filter.type = "lowpass";
@@ -106,8 +111,10 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
   const unlock = useCallback(() => {
     clearTimeout(suspendTimer.current);
     const current = ensureEngine();
+    if (!current) return false;
     current.context.resume();
     current.master.gain.setTargetAtTime(VOLUME, current.context.currentTime, 0.05);
+    return true;
   }, [ensureEngine]);
 
   const load = useCallback((context: AudioContext, src: string) => {
@@ -131,9 +138,14 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
       const target = STATIONS[(index + STATIONS.length) % STATIONS.length];
       const targetIndex = STATIONS.indexOf(target);
       setStation(targetIndex);
+      if (!unlock()) {
+        setProblem("unsupported");
+        setStatus("off");
+        return;
+      }
+      setProblem(null);
       setStarted(true);
       setStatus("loading");
-      unlock();
       const current = engine.current!;
       const { context } = current;
       const now = context.currentTime;
@@ -152,6 +164,7 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
       } catch {
         if (id !== tuneId.current) return;
         current.hiss.gain.setTargetAtTime(0, context.currentTime, 0.1);
+        setProblem("load");
         setStatus("off");
         return;
       }
@@ -238,8 +251,8 @@ export default function PlayerProvider({ children }: { children: React.ReactNode
   }, [started, station, status, toggle, tune]);
 
   const value = useMemo(
-    () => ({ status, station, started, toggle, tune, unlock, setFilter, analyser }),
-    [status, station, started, toggle, tune, unlock, setFilter, analyser]
+    () => ({ status, problem, station, started, toggle, tune, unlock, setFilter, analyser }),
+    [status, problem, station, started, toggle, tune, unlock, setFilter, analyser]
   );
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
