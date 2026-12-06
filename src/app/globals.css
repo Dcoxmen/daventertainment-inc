@@ -299,7 +299,7 @@ body {
   .work-cta-pill svg { transition: none; }
 }
 
-/* ── Art gallery (/art): tiles, View cursor and full-screen viewer (ArtGallery.tsx) ── */
+/* ── Visuals gallery (/visuals): tiles, View cursor and full-screen viewer (ArtGallery.tsx) ── */
 .art-tile {
   --rx: 0deg; --ry: 0deg; --gx: 50%; --gy: 50%; --px: 0%; --py: 0%;
   display: block;
@@ -342,8 +342,18 @@ body {
   transition: opacity 0.5s ease;
 }
 .art-curtain { display: none; background: var(--color-surface-container-lowest); transform-origin: top; }
+/* Mat for pieces on pure white or black grounds, so they sit in the navy grid */
+.art-matte {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 8px var(--color-surface-container-low), inset 0 0 0 9px rgb(255 255 255 / 0.08);
+}
+/* Underline grows from the left on hover and leaves to the right */
 .art-title {
-  background: linear-gradient(var(--color-primary), var(--color-primary)) left bottom / 0% 1px no-repeat;
+  background: linear-gradient(var(--color-primary), var(--color-primary)) right bottom / 0% 1px no-repeat;
   transition: background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
 }
 .art-tile:focus-visible .art-frame {
@@ -360,7 +370,7 @@ body {
   .art-tile:hover .art-img { transform: translate(var(--px), var(--py)) scale(1.12); }
   .art-tile:hover .art-glare,
   .art-tile:hover .art-shade { opacity: 1; }
-  .art-tile:hover .art-title { background-size: 100% 1px; color: var(--color-primary); }
+  .art-tile:hover .art-title { background-position: left bottom; background-size: 100% 1px; color: var(--color-primary); }
   /* Spotlight: the other pieces step back */
   .art-grid:has(.art-tile:hover) .art-tile:not(:hover) { opacity: 0.4; filter: saturate(0.35); }
 }
@@ -441,6 +451,8 @@ body {
   color: var(--color-on-primary);
   outline: none;
 }
+/* The viewer sits outside .site-main, so its progress buttons need the gold focus ring here */
+.lb-tick:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
 .lb-rise { animation: lb-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .lb-fade { animation: lb-fade 1.2s ease both; }
 @keyframes lb-rise {

@@ -49,7 +49,7 @@ An engineer and a creator in one person: over 20 years of full-stack and AI engi
 
 ## Evidence on Hand
 
-- Featured apps (`src/content/apps.ts`, images in `public/work/`): Bundle Builder (The Joy Factory), PageScore (1k active users, page-score.com), Data Management & Analytics Dashboard (85% report automation), Gamified Sales Engine (national adoption at a logistics company), The Joy Factory Website.
+- Featured apps (`src/content/apps.ts`, images in `public/work/`): Bundle Builder (The Joy Factory), Page-Score (1k active users, page-score.com), Data Management & Analytics Dashboard (85% report automation), Gamified Sales Engine (national adoption at a logistics company), The Joy Factory Website.
 - Metrics in use: 99.8%, 1.2M, 85%, 1k. Do not invent others.
 - Music: 12 original station loops (`public/audio/stations/`), YouTube channel "Daventertainment Inc".
 - Visuals: 12 artworks in `public/art/`. Videos: self-hosted walkthroughs and a brand film in `public/videos/`, plus YouTube.

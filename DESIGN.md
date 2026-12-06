@@ -281,13 +281,13 @@ Confident and tactile. Gold means go.
 - **Mobile:** a 40px menu button with two bars that cross into an X; the menu opens below as a list of Sora 24px links.
 
 ### Art Tile (signature)
-The reference for "tactile and alive". A square frame with a 14px radius that tilts toward the cursor in 3D, with a warm glare following the pointer and the image drifting in parallax and zooming to 112%. The border turns gold and the lifted-tile shadow appears. A gold hairline draws under the title, the other tiles dim to 40% and desaturate, and a round gold "View" cursor trails the mouse. On scroll, tiles rise in while a navy curtain lifts off the image. Reduced motion turns off tilt, cursor and entrances.
+The reference for "tactile and alive". A square frame with a 14px radius that tilts toward the cursor in 3D, with a warm glare following the pointer and the image drifting in parallax and zooming to 112%. The border turns gold and the lifted-tile shadow appears. A gold hairline draws under the title, the other tiles dim to 40% and desaturate, and a round gold "View" cursor trails the mouse. On scroll, tiles rise in while a navy curtain lifts off the image. Reduced motion turns off tilt, cursor and entrances. Under the frame, a mono line gives the number and kind ("01 · Brand identity") above the title. Pieces on a pure white or black ground get an inset navy mat (`.art-matte`, `matte: true` in `ART`) so they don't punch holes in the grid. In the viewer, the kind replaces a generic byline and a one-line note sits under the title; dark shades behind the top and bottom bars keep text readable over light artwork; each piece has its own address (`/visuals#<file-name>`), and Back closes the viewer.
 
 ### The Seal (signature)
 The 3D badge on the home page: the logo face (`public/badge-face.webp`) inside a gold rim, rendered with React Three Fiber. It changes form per chapter (windows, coin, stamp, sales app, particle lens, creator badges, app frame). It is the visual centre of the brand and is never replaced by a flat logo on the home page.
 
 ### Radio Dial (signature)
-The circular station dial on `/music`: 12 stations placed like a clock, dragged, tapped or keyed to tune, with a visualizer ring and a round gold play button.
+The circular station dial on `/music`: 12 stations placed like a clock, dragged, tapped or keyed to tune, with a visualizer ring and a round play button: a gold outline disc while the radio is off, filled gold with a soft gold glow while it plays (so Hire Me stays the only filled gold button at rest). The play button is a sibling of the `role="slider"` element, never inside it, so screen readers can reach it.
 
 ## Do's and Don'ts
 

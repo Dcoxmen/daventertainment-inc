@@ -42,7 +42,7 @@ for (const file of fs.readdirSync(IN).filter((f) => f.endsWith(".words.json"))) 
   const name = file.replace(".words.json", "");
   const words = JSON.parse(fs.readFileSync(path.join(IN, file), "utf8"))
     .words.filter((w) => w.type === "word")
-    .map((w) => ({ ...w, text: FIXES[w.text] ?? w.text.replace(/’/g, "'") }));
+    .map((w) => ({ ...w, text: (FIXES[w.text] ?? w.text.replace(/’/g, "'")).replace(/PageScore/g, "Page-Score") }));
 
   const cues = [];
   let cur = [];

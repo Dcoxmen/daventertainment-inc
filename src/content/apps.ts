@@ -43,13 +43,13 @@ export const APPS: App[] = [
   },
   {
     slug: "pagescore",
-    title: "PageScore: AI SEO & AEO Audit Engine",
+    title: "Page-Score: AI SEO & AEO Audit Engine",
     kind: "SaaS product",
     summary: "Scores any page for search engines and AI answer engines (AEO) in under 10 seconds, with ready-to-paste fixes.",
     description:
       "An AI-powered landing page evaluator that delivers precise technical SEO and AEO audit reports with actionable recommendations to improve search and AI engine visibility.",
     details: [
-      "Search has changed. People now ask ChatGPT, Perplexity and Google AI Overviews for answers, and most pages are not built to be read, trusted and cited by those engines. Traditional SEO tools don't measure it, so site owners can't see why they are missing from AI answers. PageScore solves that: paste in any URL and get a scored report on both traditional SEO and AI answer engine readiness in under 10 seconds.",
+      "Search has changed. People now ask ChatGPT, Perplexity and Google AI Overviews for answers, and most pages are not built to be read, trusted and cited by those engines. Traditional SEO tools don't measure it, so site owners can't see why they are missing from AI answers. Page-Score solves that: paste in any URL and get a scored report on both traditional SEO and AI answer engine readiness in under 10 seconds.",
       "Each audit runs 24 checks across five categories, including Core Web Vitals, schema and JSON-LD validation, E-E-A-T signals and LLM readability, then returns ready-to-paste code fixes and a downloadable PDF report.",
       "It is built with Next.js, TypeScript and React and deployed on Vercel, with Supabase for accounts and audit history, Stripe for Pro and Agency subscriptions, and Anthropic's Claude powering the AI analysis.",
     ],

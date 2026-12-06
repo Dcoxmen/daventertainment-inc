@@ -6,7 +6,7 @@ export const RESUME_FILE = "David_Cox_Resume_2026.pdf";
 // Results already published on the site; each linked stat opens the app that produced it.
 export const STATS: { value: string; label: string; href?: string }[] = [
   { value: "20+", label: "years building for the web" },
-  { value: "1k", label: "active users on PageScore", href: "/work/pagescore" },
+  { value: "1k", label: "active users on Page-Score", href: "/work/pagescore" },
   { value: "85%", label: "report automation with the data dashboard", href: "/work/data-analytics-dashboard" },
 ];
 
@@ -87,13 +87,13 @@ export const SERVICES: {
     items: [
       {
         title: "AEO Optimization",
-        proof: { href: "/work/pagescore", label: "PageScore" },
+        proof: { href: "/work/pagescore", label: "Page-Score" },
         description:
           "Content and architecture optimized so platforms are indexed and surfaced accurately by LLM-powered answer engines.",
       },
       {
         title: "AI-Powered Web Analysis",
-        proof: { href: "/work/pagescore", label: "PageScore" },
+        proof: { href: "/work/pagescore", label: "Page-Score" },
         description:
           "AI pipelines that audit web properties and generate structured technical reports with actionable intelligence.",
       },
@@ -117,7 +117,7 @@ export const FAQ = [
   {
     question: "What does David Cox build?",
     answer:
-      "Next.js and React applications, Node.js APIs, e-commerce integrations and AI systems. Recent work includes PageScore, an AI SEO and AEO audit engine with 1,000 active users; a data management and analytics dashboard on Google Cloud that unifies siloed company data in BigQuery and automated 85% of reporting; Bundle Builder, an AI-assisted shopping assistant for The Joy Factory; and a gamified sales platform adopted nationwide by a logistics company's sales team.",
+      "Next.js and React applications, Node.js APIs, e-commerce integrations and AI systems. Recent work includes Page-Score, an AI SEO and AEO audit engine with 1,000 active users; a data management and analytics dashboard on Google Cloud that unifies siloed company data in BigQuery and automated 85% of reporting; Bundle Builder, an AI-assisted shopping assistant for The Joy Factory; and a gamified sales platform adopted nationwide by a logistics company's sales team.",
   },
   {
     question: "What AI technologies does David Cox work with?",
@@ -127,7 +127,7 @@ export const FAQ = [
   {
     question: "What is AEO, and how does David Cox approach it?",
     answer:
-      "AEO (answer engine optimization) means structuring a site so AI answer engines such as ChatGPT, Claude, Perplexity and Google AI Overviews can find, understand and cite it accurately. David's approach combines clear question-and-answer content, linked schema.org structured data, fast server-rendered pages and crawlable summaries, and he built PageScore to audit it automatically.",
+      "AEO (answer engine optimization) means structuring a site so AI answer engines such as ChatGPT, Claude, Perplexity and Google AI Overviews can find, understand and cite it accurately. David's approach combines clear question-and-answer content, linked schema.org structured data, fast server-rendered pages and crawlable summaries, and he built Page-Score to audit it automatically.",
   },
   {
     question: "Is David Cox available for hire?",

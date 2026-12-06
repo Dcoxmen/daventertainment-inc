@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="mesh-gradient flex min-h-screen flex-col">
-      <main className="site-main mx-auto w-full max-w-container-max flex-1 px-4 pt-28 pb-20 md:px-12 md:pt-36">
+      <main className="site-main mx-auto w-full max-w-container-max flex-1 px-4 pt-28 pb-20 md:px-12 md:pt-36 short:pt-24">
         {children}
       </main>
       <footer className="border-t border-white/5">

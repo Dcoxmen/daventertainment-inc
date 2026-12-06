@@ -11,7 +11,7 @@
 
 ## Featured work
 
-- [PageScore: AI SEO & AEO Audit Engine](https://daventertainment.com/work/pagescore): AI-powered landing page audits for search and AI engine visibility; 1,000 active users; built with Next.js, Supabase, Stripe and Claude on Vercel. Live at https://page-score.com
+- [Page-Score: AI SEO & AEO Audit Engine](https://daventertainment.com/work/pagescore): AI-powered landing page audits for search and AI engine visibility; 1,000 active users; built with Next.js, Supabase, Stripe and Claude on Vercel. Live at https://page-score.com
 - [Data Management & Analytics Dashboard](https://daventertainment.com/work/data-analytics-dashboard): Google Cloud platform that ingests siloed API data into BigQuery in six steps (connect, schema, validate, preview, ingest, Gemini analysis of relations, accuracy and bugs), giving one source for reporting; prototyped in Google AI Studio and built with Gemini; automated 85% of reporting
 - [Bundle Builder](https://daventertainment.com/work/bundle-builder): AI-assisted shopping assistant for The Joy Factory that recommends a bundled case, mounts and accessories
 - [Gamified Sales Engine](https://daventertainment.com/work/gamified-sales-engine): gamified SaaS sales platform for a national logistics company (under NDA); appeals to the sales team's competitive nature: managers and teams track progress, and reps and teams challenge each other to sales goals within a set time period, which motivated sales and raised revenue; scaled to nationwide use; built with PHP, JavaScript, HTML and PostgreSQL

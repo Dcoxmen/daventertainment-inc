@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import gsap from "gsap";
 
-export type Artwork = { title: string; src: string };
+export type Artwork = { title: string; src: string; kind?: string; note?: string; matte?: boolean };
 
 const TILE_SIZES = "(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 300px";
 const STAGE_SIZES = "(max-width: 768px) 92vw, 70vw";
@@ -14,6 +14,21 @@ const RADIUS = 14; // px, matches .art-frame
 const pad = (n: number) => String(n).padStart(2, "0");
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mouseHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+/** The piece's link on the page, from its file name: /art/day-of-dead-guitarist.webp → day-of-dead-guitarist */
+const slugOf = (art: Artwork) => art.src.replace(/^.*\//, "").replace(/\.[a-z0-9]+$/i, "");
+const altOf = (art: Artwork) => (art.note ? `${art.title}: ${art.note}` : art.title);
+
+/** Shown in place of an image that failed to load. */
+function Unavailable({ title }: { title?: string }) {
+  return (
+    <span className="absolute inset-0 grid place-items-center bg-surface-container-low p-4 text-center">
+      <span>
+        <span className="block font-code-label text-[13px] text-on-surface-variant uppercase">Image unavailable</span>
+        {title && <span className="mt-1 block text-sm text-on-surface">{title}</span>}
+      </span>
+    </span>
+  );
+}
 
 /** Tilt, glare and parallax for a tile. x and y are the pointer position over it, 0 to 1. */
 function setTilt(el: HTMLElement, x: number, y: number) {
@@ -27,6 +42,10 @@ function setTilt(el: HTMLElement, x: number, y: number) {
 
 export default function ArtGallery({ items }: { items: Artwork[] }) {
   const [active, setActive] = useState<number | null>(null);
+  // Whether opening the viewer added a history entry (Back closes it), or it was opened from a link.
+  const [pushed, setPushed] = useState(false);
+  const [failed, setFailed] = useState<ReadonlySet<number>>(() => new Set());
+  const markFailed = (i: number) => setFailed((f) => (f.has(i) ? f : new Set(f).add(i)));
   const frames = useRef<(HTMLSpanElement | null)[]>([]);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const gridRef = useRef<HTMLUListElement>(null);
@@ -86,8 +105,24 @@ export default function ArtGallery({ items }: { items: Artwork[] }) {
     const button = buttons.current[i];
     if (button) setTilt(button, 0.5, 0.5); // fly out of the tile's resting position
     if (cursorRef.current) cursorRef.current.dataset.show = "false";
+    window.history.pushState(null, "", `#${slugOf(items[i])}`);
+    setPushed(true);
     setActive(i);
   };
+
+  // A link to one piece (/visuals#slug) opens it in the viewer.
+  useEffect(() => {
+    const fromHash = () => {
+      const i = items.findIndex((art) => `#${slugOf(art)}` === window.location.hash);
+      if (i < 0) return;
+      buttons.current[i]?.scrollIntoView({ block: "center" });
+      setPushed(false);
+      setActive(i);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, [items]);
 
   return (
     <>
@@ -109,14 +144,30 @@ export default function ArtGallery({ items }: { items: Artwork[] }) {
             >
               <span ref={(el) => { frames.current[i] = el; }} className="art-frame">
                 <span className="art-zoom">
-                  <Image src={art.src} alt={art.title} fill sizes={TILE_SIZES} loading={i < 4 ? "eager" : "lazy"} className="art-img object-cover" />
+                  {failed.has(i) ? (
+                    <Unavailable />
+                  ) : (
+                    <Image
+                      src={art.src}
+                      alt={altOf(art)}
+                      fill
+                      sizes={TILE_SIZES}
+                      loading={i < 4 ? "eager" : "lazy"}
+                      className="art-img object-cover"
+                      onError={() => markFailed(i)}
+                    />
+                  )}
                 </span>
+                {art.matte && <span className="art-matte" aria-hidden />}
                 <span className="art-shade" aria-hidden />
                 <span className="art-glare" aria-hidden />
                 <span className="art-curtain" aria-hidden />
               </span>
-              <span className="mt-3 flex items-baseline gap-3">
-                <span className="font-code-label text-[12px] text-primary/80">{pad(i + 1)}</span>
+              <span className="mt-3 block font-code-label text-[13px] text-on-surface-variant">
+                <span className="text-primary">{pad(i + 1)}</span>
+                {art.kind && <> · {art.kind}</>}
+              </span>
+              <span className="mt-1 block">
                 <span className="art-title font-headline-md text-sm font-semibold md:text-base">{art.title}</span>
               </span>
             </button>
@@ -133,6 +184,9 @@ export default function ArtGallery({ items }: { items: Artwork[] }) {
           <Lightbox
             items={items}
             start={active}
+            pushed={pushed}
+            failed={failed}
+            onFail={markFailed}
             originOf={(i) => frames.current[i] ?? null}
             onClosed={(i) => {
               setActive(null);
@@ -150,11 +204,17 @@ type View = { index: number; from: number; dir: number };
 function Lightbox({
   items,
   start,
+  pushed,
+  failed,
+  onFail,
   originOf,
   onClosed,
 }: {
   items: Artwork[];
   start: number;
+  pushed: boolean;
+  failed: ReadonlySet<number>;
+  onFail: (i: number) => void;
   originOf: (i: number) => HTMLElement | null;
   onClosed: (i: number) => void;
 }) {
@@ -267,6 +327,11 @@ function Lightbox({
     }
   }, [view]);
 
+  // Keep the address on the piece being shown, without adding history entries.
+  useEffect(() => {
+    if (!closing.current) window.history.replaceState(window.history.state, "", `#${slugOf(items[view.index])}`);
+  }, [view.index, items]);
+
   const go = (step: number) => {
     if (closing.current) return;
     setView((v) => ({ index: wrap(v.index + step), from: v.index, dir: step }));
@@ -314,10 +379,27 @@ function Lightbox({
     }
   };
 
+  // Closing from the viewer steps back through the history entry that opening added,
+  // so the Back button and the Close button do the same thing.
+  const dismiss = () => {
+    if (closing.current) return;
+    if (pushed) window.history.back();
+    else {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      close();
+    }
+  };
+
+  useEffect(() => {
+    const onPop = () => close();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  });
+
   // Keyboard: Esc closes, arrows browse, Tab stays inside the viewer
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") dismiss();
       else if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
       else if (e.key === "Tab") {
@@ -358,15 +440,21 @@ function Lightbox({
         <div key={view.index} className="lb-fade absolute inset-0 overflow-hidden" aria-hidden>
           <Image src={art.src} alt="" fill sizes="96px" className="scale-125 object-cover opacity-40 blur-3xl" />
         </div>
+        {/* Keep the counter and captions readable over light artwork */}
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-surface-container-lowest/85 to-transparent" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-surface-container-lowest/90 via-surface-container-lowest/60 to-transparent" aria-hidden />
         <button
           type="button"
           tabIndex={-1}
           aria-hidden
           className="absolute inset-0 cursor-zoom-out"
-          onClick={close}
+          onClick={dismiss}
         />
       </div>
 
+      <p className="sr-only" aria-live="polite">
+        {art.title}, {view.index + 1} of {n}
+      </p>
       <div className="pointer-events-none relative flex h-full flex-col px-4 pt-4 pb-5 md:px-10 md:pt-6 md:pb-8">
         <div ref={topRef} className="flex items-center justify-between opacity-0">
           <p className="font-code-label text-[13px] text-on-surface-variant">
@@ -378,7 +466,7 @@ function Lightbox({
           <button
             ref={closeRef}
             type="button"
-            onClick={close}
+            onClick={dismiss}
             className="lb-btn pointer-events-auto flex h-11 items-center gap-3 rounded-full border border-white/15 pr-2 pl-5 font-code-label text-[13px] uppercase"
           >
             Close
@@ -392,7 +480,7 @@ function Lightbox({
         <div className="flex min-h-0 flex-1 items-center justify-center py-4 short:py-2">
           <div
             ref={stageRef}
-            className="pointer-events-auto relative aspect-square w-[min(92vw,calc(100svh_-_210px))] touch-pan-y [perspective:1400px] short:w-[min(92vw,calc(100svh_-_130px))]"
+            className="pointer-events-auto relative aspect-square w-[min(92vw,calc(100svh_-_250px))] touch-pan-y [perspective:1400px] short:w-[min(92vw,calc(100svh_-_134px))]"
             onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}
             onPointerUp={(e) => {
               const s = swipe.current;
@@ -413,16 +501,23 @@ function Lightbox({
                   className="invisible absolute inset-0 overflow-hidden opacity-0"
                 >
                   <div className="absolute inset-0">
-                    {/* Same size as the tile, so it is already cached and shows during the flight */}
-                    <Image src={items[i].src} alt="" fill sizes={TILE_SIZES} className="object-cover" />
-                    <Image
-                      src={items[i].src}
-                      alt={i === view.index ? items[i].title : ""}
-                      fill
-                      sizes={STAGE_SIZES}
-                      loading="eager"
-                      className="object-cover"
-                    />
+                    {failed.has(i) ? (
+                      <Unavailable title={items[i].title} />
+                    ) : (
+                      <>
+                        {/* Same size as the tile, so it is already cached and shows during the flight */}
+                        <Image src={items[i].src} alt="" fill sizes={TILE_SIZES} className="object-cover" />
+                        <Image
+                          src={items[i].src}
+                          alt={i === view.index ? altOf(items[i]) : ""}
+                          fill
+                          sizes={STAGE_SIZES}
+                          loading="eager"
+                          className="object-cover"
+                          onError={() => onFail(i)}
+                        />
+                      </>
+                    )}
                   </div>
                 </div>
               ))}
@@ -433,12 +528,17 @@ function Lightbox({
         <div ref={bottomRef} className="pointer-events-auto opacity-0">
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
-              <p className="mb-1 font-code-label text-[12px] uppercase text-on-surface-variant short:hidden">
-                Daventertainment Studio
-              </p>
+              {art.kind && (
+                <p className="mb-1 font-code-label text-[13px] uppercase text-on-surface-variant short:hidden">{art.kind}</p>
+              )}
               <h2 className="overflow-hidden font-display text-xl font-bold tracking-tight md:text-3xl short:text-lg">
                 <span key={view.index} className="lb-rise block text-balance">{art.title}</span>
               </h2>
+              {art.note && (
+                <p key={view.index} className="lb-fade mt-1 max-w-[60ch] text-sm text-on-surface-variant md:text-base short:hidden">
+                  {art.note}
+                </p>
+              )}
             </div>
             <div className="flex shrink-0 gap-2">
               <button type="button" onClick={() => go(-1)} aria-label="Previous artwork" className="lb-btn grid h-12 w-12 place-items-center rounded-full border border-white/15">
@@ -449,7 +549,7 @@ function Lightbox({
               </button>
             </div>
           </div>
-          <div className="mt-4 flex gap-1 short:mt-1">
+          <div className="mt-1 flex gap-1 short:mt-0">
             {items.map((a, i) => (
               <button
                 key={a.src}
@@ -457,7 +557,7 @@ function Lightbox({
                 onClick={() => jump(i)}
                 aria-label={`Show ${a.title}`}
                 aria-current={i === view.index}
-                className="group flex h-5 flex-1 items-center"
+                className="lb-tick group flex h-11 flex-1 items-center short:h-6"
               >
                 <span
                   className={`h-[2px] w-full origin-left transition-all duration-500 ${
