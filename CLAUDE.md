@@ -350,6 +350,8 @@ Source of truth: `src/content/apps.ts`. Each app has two images in `public/work/
   - Checked: tsc, lint, build; screenshots of every chapter at 1440×900, 390×844, 375×667, 844×390, 667×375, plus reduced motion; no console errors, no sideways scroll; all pages 200. Known limit: at 667×375 the last line or two of the 2018 body sits below the screen edge
   - **For David to review:** the new 3D looks (1997 code lines, the "intro.swf" window, the sketch annotations), "Start a project" wording, the resume link line
 
+- **2026-12-06 (deployed)** — At David's request, committed and deployed the /music fixes (`b6fca5c`), /visuals fixes with the Page-Score name (`0c9d37e`) and the home critique fixes (`10dd889`), plus the earlier home story rewrite (`6425e5c`). main fast-forwarded to `10dd889`, live in about 50 s. Live check: all pages 200 (/art 308), Page-Score shown and no "PageScore" on the app page, home chapters screenshotted at 1440×900 and 390×844 with no console errors. **David still needs to paste `scripts/avatar/lemonslice-prompt.txt` into LemonSlice** (Page-Score name and the story rewrite)
+
 ## Contact Form — Implementation Notes
 
 - **Service:** formsubmit.co (free, no account needed)
