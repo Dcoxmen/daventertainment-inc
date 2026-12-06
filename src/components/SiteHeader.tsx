@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,11 +14,21 @@ const NAV_ITEMS = [
   { label: "Studio", href: "/studio" },
 ];
 
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
+// Past the home intro, story text scrolls under the header.
+const pastIntro = () => window.scrollY > window.innerHeight * 0.6;
+
 export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const solid = pathname !== "/" || open;
+  const home = pathname === "/";
+  const solid = !home || open;
+  const scrim = useSyncExternalStore(subscribeToScroll, pastIntro, () => false) && home && !open;
 
   return (
     <header
@@ -26,7 +36,14 @@ export default function SiteHeader() {
         solid ? "border-b border-white/10 bg-background/90 backdrop-blur-xl" : ""
       }`}
     >
-      <div className="flex items-center justify-between px-4 py-3 md:px-12 md:py-4">
+      {/* Home keeps the 3D in view: a soft fade instead of a solid bar, so story text never runs under the logo. */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-linear-to-b from-background via-background/80 to-transparent transition-opacity duration-500 short:h-20 ${
+          scrim ? "opacity-100" : "opacity-0"
+        }`}
+      />
+      <div className="flex items-center justify-between px-4 py-3 md:px-12 md:py-4 short:py-2">
         <Link href="/" onClick={close} className="flex items-center gap-3">
           <Image
             src="/Daventertainment-logo.png"
@@ -59,8 +76,8 @@ export default function SiteHeader() {
             onClick={close}
             aria-current={pathname === "/contact" ? "page" : undefined}
             className={`rounded-lg px-4 py-2.5 font-button text-sm font-semibold transition-opacity ${
-              // On /contact the form's Send button is the one filled gold button
-              pathname === "/contact"
+              // Home and /contact have their own filled gold button; this one steps back there
+              home || pathname === "/contact"
                 ? "border border-primary/60 text-primary"
                 : "bg-primary text-on-primary hover:opacity-85"
             }`}

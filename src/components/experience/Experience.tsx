@@ -11,10 +11,11 @@ import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import { APPS, type App } from "@/content/apps";
 import { ERAS, type Era } from "@/content/story";
+import { RESUME_FILE } from "@/content/profile";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import type { BadgeState } from "./BadgeScene";
 import { stateFor } from "./keyframes";
-import { NARROW_QUERY, WIDE_QUERY, input } from "./interaction";
+import { COMPACT_QUERY, NARROW_QUERY, TINY_QUERY, WIDE_QUERY, input } from "./interaction";
 import CreatorButtons from "./CreatorButtons";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -38,19 +39,32 @@ function canRunExperience() {
   return webglSupported;
 }
 
-// The 3D frame has four image slots, so the story shows the first four apps.
-const STORY_APPS = APPS.slice(0, 4);
+// The 3D frame has four image slots, one per app in this list.
+const FRAME_APPS = APPS.slice(0, 4);
 
 type Section =
   | { kind: "intro" }
   | { kind: "era"; era: Era; number: number }
-  | { kind: "app"; app: App; index: number }
+  | { kind: "app"; app: App; shot: number; era: Era; index: number; count: number }
   | { kind: "contact" };
 
+// Each chapter is followed by the apps built in it (Era.apps in story.ts).
 const SECTIONS: Section[] = [
   { kind: "intro" },
-  ...ERAS.map((era, i) => ({ kind: "era" as const, era, number: i + 1 })),
-  ...STORY_APPS.map((app, index) => ({ kind: "app" as const, app, index })),
+  ...ERAS.flatMap((era, i): Section[] => {
+    const apps = (era.apps ?? []).flatMap((slug) => FRAME_APPS.filter((app) => app.slug === slug));
+    return [
+      { kind: "era", era, number: i + 1 },
+      ...apps.map((app, index) => ({
+        kind: "app" as const,
+        app,
+        shot: FRAME_APPS.indexOf(app),
+        era,
+        index,
+        count: apps.length,
+      })),
+    ];
+  }),
   { kind: "contact" },
 ];
 
@@ -59,10 +73,12 @@ const SECTIONS: Section[] = [
 const HEIGHT_VH: Record<Section["kind"], number> = { intro: 100, era: 150, app: 120, contact: 100 };
 const TRANSITION_VH = 85;
 
-const FIRST_APP = SECTIONS.findIndex((section) => section.kind === "app");
+// The rail names each chapter; the years stay in the chapter text.
 const RAIL = [
-  ...ERAS.map((era, i) => ({ label: era.year, section: i + 1 })),
-  { label: "Work", section: FIRST_APP },
+  ...SECTIONS.flatMap((section, index) =>
+    section.kind === "era" ? [{ label: section.era.title.replace(/^The /, ""), section: index }] : []
+  ),
+  { label: "Contact", section: SECTIONS.length - 1 },
 ];
 
 // Where each rail stop falls on the progress bar (story progress runs from the
@@ -78,15 +94,13 @@ function stateKey(section: Section) {
 }
 
 function marker(section: Section) {
-  if (section.kind === "era") return `${section.era.year} · ${section.era.title}`;
-  if (section.kind === "app") return "The Work";
+  if (section.kind === "era" || section.kind === "app") return `${section.era.year} · ${section.era.title}`;
   return section.kind === "intro" ? "Welcome" : "Contact";
 }
 
 // Phones have room for only the year.
 function shortMarker(section: Section) {
-  if (section.kind === "era") return section.era.year;
-  return section.kind === "app" ? "Work" : "";
+  return section.kind === "era" || section.kind === "app" ? section.era.year : "";
 }
 
 const ACCENTS: Record<Era["accent"], string> = {
@@ -94,6 +108,12 @@ const ACCENTS: Record<Era["accent"], string> = {
   secondary: "text-secondary",
   tertiary: "text-tertiary",
 };
+
+// Buttons sit inside the story text, which has a dark shadow for legibility over the 3D.
+const NO_SHADOW = "[text-shadow:none]";
+const ARROW = "ml-1.5 inline-block transition-transform group-hover:translate-x-1";
+const GOLD_BUTTON = `${NO_SHADOW} rounded-lg bg-primary px-6 py-3.5 short:px-5 short:py-2.5 font-button text-button text-on-primary transition-[opacity,transform] hover:-translate-y-0.5 hover:opacity-85 active:translate-y-0`;
+const OUTLINE_BUTTON = `${NO_SHADOW} rounded-lg border border-outline px-6 py-3.5 short:px-5 short:py-2.5 font-button text-button text-on-surface transition-[color,border-color,transform] hover:-translate-y-0.5 hover:border-primary hover:text-primary active:translate-y-0`;
 
 const BODY = "mt-4 text-body-md text-on-surface wide:mt-5 wide:text-body-lg short:mt-2 short:text-[14px] short:leading-normal";
 const LABEL = "font-code-label text-code-label uppercase";
@@ -129,10 +149,10 @@ function EraCopy({ era, number, animated }: { era: Era; number: number; animated
       <p className={`${LABEL} ${ACCENTS[era.accent]}`}>
         Chapter {String(number).padStart(2, "0")} · {era.title}
       </p>
-      <h2 className="mt-2 font-display text-[72px] leading-none font-extrabold tracking-tight wide:text-[140px] short:mt-1 short:text-[52px] compact:text-[56px] tiny:text-[40px]">
+      <h2 className="mt-2 font-display text-[72px] leading-none font-extrabold tracking-tight wide:text-[140px] short:mt-1 short:text-[44px] compact:text-[56px] tiny:text-[34px]">
         <RollingYear year={era.year} previous={ERAS[number - 2]?.year ?? ""} animated={animated} />
       </h2>
-      <p className="mt-3 font-display text-[19px] leading-snug font-semibold wide:mt-4 wide:text-[25px] short:mt-1 short:text-[16px] compact:mt-2 compact:text-[17px] tiny:text-[14px]">
+      <p className="mt-3 font-display text-[19px] leading-snug font-semibold wide:mt-4 wide:text-[25px] short:mt-1 short:text-[15px] compact:mt-2 compact:text-[17px] tiny:text-[14px]">
         {era.hook}
       </p>
       <span
@@ -140,10 +160,10 @@ function EraCopy({ era, number, animated }: { era: Era; number: number; animated
         aria-hidden
         className={`mt-3 block h-[2px] w-14 origin-left rounded-full bg-current wide:mt-4 short:mt-2 compact:mt-2 tiny:hidden ${ACCENTS[era.accent]}`}
       />
-      <p className="mt-3 text-body-md text-on-surface wide:mt-4 wide:text-body-lg short:mt-2 short:text-[14px] short:leading-normal compact:mt-2 compact:text-[15px] compact:leading-[1.45] tiny:text-[13px] tiny:leading-snug">
+      <p className="mt-3 text-body-md text-on-surface wide:mt-4 wide:text-body-lg short:mt-2 short:text-[13px] short:leading-[1.4] compact:mt-2 compact:text-[15px] compact:leading-[1.45] tiny:leading-[1.35]">
         {era.body}
       </p>
-      <ul className="mt-4 flex flex-wrap gap-2 short:hidden compact:hidden" aria-label="Skills">
+      <ul className="mt-4 hidden flex-wrap gap-2 wide:flex short:hidden" aria-label="Skills">
         {era.skills.map((skill) => (
           <li
             key={skill}
@@ -156,15 +176,15 @@ function EraCopy({ era, number, animated }: { era: Era; number: number; animated
       </ul>
       {era.links && <CreatorButtons />}
       {era.links && (
-        <nav aria-label="Creative work" className="mt-5 hidden flex-wrap gap-3 wide:flex short:mt-3 short:gap-2 tiny:gap-1.5">
+        <nav aria-label="Creative work" className="mt-5 hidden flex-wrap gap-3 wide:flex short:mt-3 short:gap-2 tiny:hidden">
           {era.links.map(({ label, href }) => (
             <Link
               key={href}
               href={href}
-              className="group rounded-lg border border-outline px-4 py-2.5 font-button text-sm font-semibold transition-colors hover:border-primary hover:text-primary short:px-3 short:py-1.5 tiny:px-2.5 tiny:text-[13px]"
+              className={`group ${NO_SHADOW} rounded-lg border border-outline px-4 py-2.5 font-button text-sm font-semibold transition-colors hover:border-primary hover:text-primary short:px-3 short:py-1.5`}
             >
-              {label}{" "}
-              <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+              {label}
+              <span className={ARROW}>→</span>
             </Link>
           ))}
         </nav>
@@ -173,11 +193,11 @@ function EraCopy({ era, number, animated }: { era: Era; number: number; animated
   );
 }
 
-function AppCopy({ app, index }: { app: App; index: number }) {
+function AppCopy({ app, era, index, count }: { app: App; era: Era; index: number; count: number }) {
   return (
     <>
       <p className={`${LABEL} text-primary`}>
-        The Work · {index + 1}/{STORY_APPS.length}
+        {era.title} · Featured app{count > 1 ? ` ${index + 1} of ${count}` : ""}
       </p>
       {app.client && <p className="mt-3 font-code-label text-[13px] text-secondary short:mt-1">{app.client}</p>}
       <h2 className="mt-1 font-display text-[34px] leading-[1.08] font-extrabold tracking-tight wide:text-[52px] short:text-[26px]">
@@ -199,12 +219,18 @@ function AppCopy({ app, index }: { app: App; index: number }) {
       )}
       <Link
         href={`/work/${app.slug}`}
-        className="group mt-5 inline-block font-button text-button text-primary hover:underline short:mt-2"
+        className={`group mt-5 inline-block ${NO_SHADOW} font-button text-button text-primary hover:underline short:mt-2`}
       >
-        View project <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+        View project<span className={ARROW}>→</span>
       </Link>
     </>
   );
+}
+
+// Chapter text fades with opacity only (never visibility), so screen readers and the
+// keyboard can always reach it; while faded out it ignores the pointer.
+function syncPointer(copy: HTMLElement) {
+  copy.style.pointerEvents = Number(gsap.getProperty(copy, "opacity")) > 0.5 ? "" : "none";
 }
 
 // Builds the entrance for one chapter's text: the block fades in, then the year rolls,
@@ -212,7 +238,8 @@ function AppCopy({ app, index }: { app: App; index: number }) {
 // Scrubbed by scroll, so it plays backwards when you scroll back.
 function entrance(copy: HTMLElement, from: gsap.TweenVars, trigger: ScrollTrigger.Vars) {
   const enter = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...trigger, scrub: true } });
-  enter.fromTo(copy, { autoAlpha: 0, ...from }, { autoAlpha: 1, y: 0, duration: 1 }, 0);
+  copy.style.pointerEvents = "none";
+  enter.fromTo(copy, { opacity: 0, ...from }, { opacity: 1, y: 0, duration: 1, onUpdate: () => syncPointer(copy) }, 0);
 
   const rolls = copy.querySelectorAll("[data-roll]");
   if (rolls.length) enter.fromTo(rolls, { yPercent: 100 }, { yPercent: 0, duration: 0.5, stagger: 0.1, ease: "power3.out" }, 0.1);
@@ -224,8 +251,8 @@ function entrance(copy: HTMLElement, from: gsap.TweenVars, trigger: ScrollTrigge
   if (skills.length) {
     enter.fromTo(
       skills,
-      { autoAlpha: 0, y: 8, scale: 0.92 },
-      { autoAlpha: 1, y: 0, scale: 1, duration: 0.25, stagger: 0.3 / skills.length, ease: "back.out(2.5)" },
+      { opacity: 0, y: 8, scale: 0.92 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.25, stagger: 0.3 / skills.length, ease: "back.out(2.5)" },
       0.45
     );
   }
@@ -281,7 +308,8 @@ export default function Experience() {
       gsap.ticker.lagSmoothing(0);
 
       const media = gsap.matchMedia();
-      media.add({ desktop: WIDE_QUERY, mobile: NARROW_QUERY }, (context) => {
+      // compact and tiny only rebuild the timeline when they change (keyframes.ts reads them).
+      media.add({ desktop: WIDE_QUERY, mobile: NARROW_QUERY, compact: COMPACT_QUERY, tiny: TINY_QUERY }, (context) => {
         const desktop = !!context.conditions?.desktop;
         Object.assign(badge.current, stateFor("intro", desktop));
 
@@ -300,9 +328,19 @@ export default function Experience() {
         });
         let top = 0;
         SECTIONS.forEach((section, index) => {
-          const shot = section.kind === "app" ? section.index : 0;
-          if (index > 0) story.to(badge.current, stateFor(stateKey(section), desktop, shot), top - TRANSITION_VH);
+          const at = top - TRANSITION_VH;
           top += HEIGHT_VH[section.kind];
+          if (index === 0) return;
+          const target: Partial<BadgeState> = stateFor(stateKey(section), desktop, section.kind === "app" ? section.shot : 0);
+          if (section.kind !== "app") {
+            // Keep the last app's image while the frame fades out.
+            delete target.shot;
+          } else if (SECTIONS[index - 1].kind !== "app") {
+            // Coming from a chapter, the frame fades in already showing this app.
+            story.set(badge.current, { shot: section.shot }, at);
+            delete target.shot;
+          }
+          story.to(badge.current, target, at);
         });
 
         gsap.utils.toArray<HTMLElement>("[data-copy]").forEach((copy) => {
@@ -328,13 +366,15 @@ export default function Experience() {
       function fadeOut(copy: HTMLElement, section: Element | null) {
         gsap.fromTo(
           copy,
-          { autoAlpha: 1, y: 0 },
+          { opacity: 1, y: 0 },
           {
-            autoAlpha: 0,
+            opacity: 0,
             y: -60,
             ease: "none",
             immediateRender: false,
-            scrollTrigger: { trigger: section, start: "bottom 75%", end: "bottom 40%", scrub: true },
+            onUpdate: () => syncPointer(copy),
+            // From the moment the sticky text starts to scroll away
+            scrollTrigger: { trigger: section, start: "bottom bottom", end: "bottom 60%", scrub: true },
           }
         );
       }
@@ -350,7 +390,16 @@ export default function Experience() {
         });
       });
 
+      // A keyboard user tabbing into a chapter's links brings that chapter on screen.
+      const onFocus = (event: FocusEvent) => {
+        const section = (event.target as HTMLElement).closest<HTMLElement>("[data-chapter]");
+        // After the browser's own scroll-into-view, which would leave the text mid-fade.
+        if (section) requestAnimationFrame(() => smooth.scrollTo(section, { immediate: true, force: true }));
+      };
+      root.current?.addEventListener("focusin", onFocus);
+
       return () => {
+        root.current?.removeEventListener("focusin", onFocus);
         media.revert();
         gsap.ticker.remove(tick);
         smooth.destroy();
@@ -387,9 +436,9 @@ export default function Experience() {
                 key="intro"
                 data-chapter={index}
                 style={animated ? { height: `${HEIGHT_VH.intro}vh` } : undefined}
-                className="flex min-h-svh items-start px-4 pt-28 wide:items-center wide:px-12 wide:pt-0 short:pt-16 short:pb-12"
+                className="flex min-h-svh items-start px-4 pt-28 wide:items-center wide:px-12 wide:pt-0 short:items-start short:pt-16 short:pb-12"
               >
-                <div className="grid w-full grid-cols-1 items-center gap-10 wide:grid-cols-2">
+                <div className="grid w-full grid-cols-1 items-center gap-10 wide:grid-cols-2 short:gap-6 tiny:grid-cols-[3fr_2fr]">
                   <div className="max-w-xl">
                     <p className="mb-5 font-code-label text-[13px] uppercase text-primary wide:text-code-label short:mb-2">
                       David Cox · Daventertainment Inc
@@ -397,26 +446,20 @@ export default function Experience() {
                     <h1 className="font-display text-[44px] leading-[1.05] font-extrabold tracking-tight wide:text-[76px] short:text-[34px]">
                       Where code meets craft.
                     </h1>
-                    <p className="mt-5 text-body-md text-on-surface-variant wide:mt-6 wide:text-body-lg short:mt-3 short:text-[14px] short:leading-normal">
+                    <p className="mt-5 text-pretty text-body-md text-on-surface-variant wide:mt-6 wide:text-body-lg short:mt-3 short:text-[14px] short:leading-normal">
                       Full stack engineer and AI integration specialist with over 20 years of experience
                       building SaaS platforms, Next.js applications, and AI-powered systems.
                     </p>
                     <div className="mt-6 flex flex-wrap gap-3 wide:mt-8 short:mt-4">
-                      <Link
-                        href="/work"
-                        className="rounded-lg bg-primary px-6 py-3.5 font-button text-button text-on-primary transition-[opacity,transform] hover:-translate-y-0.5 hover:opacity-85 active:translate-y-0"
-                      >
-                        See Work
+                      <Link href="/contact" className={GOLD_BUTTON}>
+                        Start a project
                       </Link>
-                      <Link
-                        href="/contact"
-                        className="rounded-lg border border-outline px-6 py-3.5 font-button text-button text-on-surface transition-[color,border-color,transform] hover:-translate-y-0.5 hover:border-primary hover:text-primary active:translate-y-0"
-                      >
-                        Hire Me
+                      <Link href="/work" className={OUTLINE_BUTTON}>
+                        See work
                       </Link>
                     </div>
                     {animated && (
-                      <p className="mt-8 hidden font-code-label text-[12px] text-on-surface-variant pointer-fine:wide:block short:hidden">
+                      <p aria-hidden className="mt-8 hidden font-code-label text-[12px] text-on-surface-variant pointer-fine:wide:block short:hidden">
                         Scroll for the story · drag the badge to spin it
                       </p>
                     )}
@@ -440,7 +483,7 @@ export default function Experience() {
             section.kind === "era" ? (
               <EraCopy era={section.era} number={section.number} animated={animated} />
             ) : section.kind === "app" ? (
-              <AppCopy app={section.app} index={section.index} />
+              <AppCopy app={section.app} era={section.era} index={section.index} count={section.count} />
             ) : (
               <>
                 <p className={`${LABEL} text-primary`}>Contact</p>
@@ -448,23 +491,24 @@ export default function Experience() {
                   Let&apos;s build something.
                 </h2>
                 <p className={BODY}>
-                  Full stack engineering, AI integration, and creative work. Tell me about the role or
-                  project.
+                  Full stack engineering, AI integration, and creative work. Tell me about your project,
+                  or the role you&apos;re hiring for.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link
-                    href="/contact"
-                    className="rounded-lg bg-primary px-6 py-3.5 font-button text-button text-on-primary transition-[opacity,transform] hover:-translate-y-0.5 hover:opacity-85"
-                  >
-                    Hire Me
+                <div className="mt-6 flex flex-wrap gap-3 short:mt-4">
+                  <Link href="/contact" className={GOLD_BUTTON}>
+                    Start a project
                   </Link>
-                  <Link
-                    href="/work"
-                    className="rounded-lg border border-outline px-6 py-3.5 font-button text-button transition-[color,border-color,transform] hover:-translate-y-0.5 hover:border-primary hover:text-primary"
-                  >
-                    See All Work
+                  <Link href="/work" className={OUTLINE_BUTTON}>
+                    See work
                   </Link>
                 </div>
+                <a
+                  href={`/${RESUME_FILE}`}
+                  download
+                  className={`group mt-5 inline-block ${NO_SHADOW} font-code-label text-[13px] text-on-surface-variant underline-offset-4 hover:text-primary hover:underline short:mt-3`}
+                >
+                  Hiring? Download my resume (PDF)<span className={ARROW}>↓</span>
+                </a>
               </>
             );
 
@@ -478,9 +522,7 @@ export default function Experience() {
               <div
                 className={
                   animated
-                    ? `sticky top-0 flex h-svh items-start px-4 pt-24 wide:items-center wide:px-12 wide:pt-0 short:pt-14 short:pb-10 compact:pt-[72px] ${
-                        section.kind === "era" && section.era.id === "harbor" ? "wide:pb-56 short:pb-10" : ""
-                      }`
+                    ? "sticky top-0 flex h-svh items-start px-4 pt-24 wide:items-center wide:px-12 wide:pt-0 short:items-start short:pt-[60px] short:pb-10 compact:pt-[72px]"
                     : ""
                 }
               >
@@ -488,10 +530,12 @@ export default function Experience() {
                   data-copy={animated ? "" : undefined}
                   className={`max-w-md [text-shadow:0_2px_16px_rgba(3,7,18,0.95)] lg:max-w-lg ${
                     section.kind !== "era"
-                      ? "short:max-w-[52vw]"
+                      ? "short:max-w-[48vw]"
                       : section.era.id === "scale"
-                        ? "short:max-w-[40vw] tiny:max-w-[44vw]"
-                        : "short:max-w-[44vw] tiny:max-w-[50vw]"
+                        ? "short:max-w-[40vw] tiny:max-w-[42vw]"
+                        : section.era.id === "creator"
+                          ? "short:max-w-[52vw] tiny:max-w-[54vw]"
+                          : "short:max-w-[44vw] tiny:max-w-[52vw]"
                   }`}
                 >
                   {copy}
@@ -504,37 +548,37 @@ export default function Experience() {
 
       {animated && (
         <>
-          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 whitespace-nowrap px-4 pb-5 font-code-label text-[13px] wide:px-12 short:pb-3">
+          <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 grid grid-cols-[1fr_auto] items-end gap-4 whitespace-nowrap px-4 pb-5 font-code-label text-[13px] wide:px-12 short:pb-3 xl:grid-cols-[1fr_auto_1fr]">
             <p key={chapter} className="text-on-surface-variant motion-safe:animate-[rise_0.5s_ease-out] short:invisible">
               <span className="hidden wide:inline">{marker(SECTIONS[chapter])}</span>
               <span className="wide:hidden">{shortMarker(SECTIONS[chapter])}</span>
             </p>
 
-            <nav aria-label="Story timeline" className="pointer-events-auto hidden gap-1 lg:flex">
+            <nav aria-label="Story chapters" className="pointer-events-auto hidden gap-0.5 xl:flex">
               {RAIL.map(({ label, section }, i) => (
                 <button
                   key={label}
                   type="button"
                   onClick={() => jumpTo(section)}
                   aria-current={i === railActive ? "step" : undefined}
-                  className="rounded px-2 py-1 text-on-surface-variant transition-colors hover:text-primary aria-[current=step]:bg-primary/15 aria-[current=step]:text-primary"
+                  className="group -my-2 py-2 text-on-surface-variant transition-colors hover:text-primary aria-[current=step]:text-primary"
                 >
-                  {label}
+                  <span className="block rounded px-2 py-1 group-aria-[current=step]:bg-primary/15">{label}</span>
                 </button>
               ))}
             </nav>
 
-            <div className="pointer-events-auto flex items-center gap-4 wide:gap-6">
+            <div className="pointer-events-auto flex items-center gap-4 justify-self-end wide:gap-6">
               <button
                 type="button"
                 onClick={sound.toggle}
                 aria-pressed={sound.status !== "off"}
-                className="text-on-surface transition-colors hover:text-primary aria-pressed:text-primary"
+                className="-my-3 py-3 text-on-surface transition-colors hover:text-primary aria-pressed:text-primary"
               >
                 ♪ {soundLabel}
               </button>
-              <Link href="/work" className="group text-on-surface hover:text-primary">
-                Skip to work <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+              <Link href="/work" className="group -my-3 inline-block py-3 text-on-surface hover:text-primary">
+                Skip to work<span className={ARROW}>→</span>
               </Link>
             </div>
           </div>
@@ -559,13 +603,6 @@ export default function Experience() {
         </>
       )}
 
-      {!animated && (
-        <div className="px-4 pb-10 wide:px-12">
-          <Link href="/work" className="font-code-label text-[13px] text-on-surface hover:text-primary">
-            Skip to work →
-          </Link>
-        </div>
-      )}
     </div>
   );
 }

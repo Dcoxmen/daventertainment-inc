@@ -13,6 +13,8 @@ export type Era = {
   body: string;
   skills: string[];
   accent: "primary" | "secondary" | "tertiary";
+  /** Featured apps (slugs from apps.ts) shown right after this chapter. Each needs one of the 3D frame's four image slots. */
+  apps?: string[];
   links?: { label: string; href: string }[];
 };
 
@@ -70,6 +72,7 @@ export const ERAS: Era[] = [
     body: "The sales app went national, and the company brought me inside the enterprise to ship with large teams and real process. I also earned a full stack certification from UC Irvine, then spent five years teaching in its coding bootcamp, passing on what the field had taught me. And I began studying AI.",
     skills: ["SCRUM", "Jira", "GitHub", "Node.js", "Python", "APIs"],
     accent: "secondary",
+    apps: ["gamified-sales-engine"],
   },
   {
     id: "intelligence",
@@ -77,8 +80,9 @@ export const ERAS: Era[] = [
     title: "The Intelligence",
     hook: "The tools started thinking. I put them to work.",
     body: "In my current role, I've taken AI from experiment to everyday tool: customer facing and B2B applications, AI agents, LLMs, and RAG, and automated database operations, all connected to real commerce through Shopify, BigCommerce, HubSpot, NetSuite, and Google Cloud. My redesigns there grew website traffic 110%.",
-    skills: ["AI agents", "Claude", "LLMs", "RAG", "Next.js", "Google Cloud", "Shopify", "NetSuite"],
+    skills: ["AI agents", "Claude", "LLMs", "RAG", "Next.js", "Google Cloud"],
     accent: "secondary",
+    apps: ["bundle-builder", "data-analytics-dashboard"],
   },
   {
     id: "creator",
@@ -86,8 +90,9 @@ export const ERAS: Era[] = [
     title: "The Creator",
     hook: "Over 20 years in, I still learn the way I started: by building.",
     body: "Today I take on contract projects through Daventertainment Inc and full-time roles, building AI-integrated apps, e-commerce systems, and SEO and AEO for clients, plus my own products, music, art, and video. I code alongside AI agents and curate the knowledge they work from, to create quality work consistently.",
-    skills: ["AI agents", "Agent knowledge", "Apps", "Art", "Music", "Video"],
+    skills: ["AI agents", "AI-integrated apps", "E-commerce", "SEO & AEO"],
     accent: "primary",
+    apps: ["pagescore"],
     links: [
       { label: "Apps", href: "/work" },
       { label: "Music", href: "/music" },

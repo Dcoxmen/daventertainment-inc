@@ -6,6 +6,9 @@
 export const WIDE_QUERY = "(min-width: 768px), (orientation: landscape) and (max-height: 500px)";
 // Its exact opposite, for gsap.matchMedia (which needs a query for each branch).
 export const NARROW_QUERY = "(max-width: 767px) and (orientation: portrait), (max-width: 767px) and (min-height: 501px)";
+// Same as the `compact` and `tiny` variants in globals.css.
+export const COMPACT_QUERY = "(max-width: 767px) and (max-height: 760px)";
+export const TINY_QUERY = "(max-width: 767px) and (orientation: landscape) and (max-height: 500px)";
 // A mouse or trackpad: hover effects and drag to spin. Touch gets tap effects only.
 export const HOVER_QUERY = "(hover: hover) and (pointer: fine)";
 

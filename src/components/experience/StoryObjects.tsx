@@ -59,7 +59,7 @@ function dotMaterial(vertexShader: string, size: number) {
   });
 }
 
-// 2005: the record shatters into app windows.
+// 2005: the reel bursts into app windows.
 function Windows({ state, small }: ObjectProps) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const count = small ? 14 : 24;
@@ -263,6 +263,88 @@ function drawPage(c: CanvasRenderingContext2D) {
     c.fill();
     bar(c, w * 0.12, h * y - h * 0.007, w * (0.5 - i * 0.12), h * 0.014, LINE);
   });
+}
+
+// 2000: an early browser window playing a Flash intro; the badge, now a film reel,
+// is the intro movie. Sizes in units of the viewport's short side.
+const BROWSER = { width: 0.64, height: 0.7, below: 0.07 };
+
+function drawBrowser(c: CanvasRenderingContext2D) {
+  const { width: w, height: h } = c.canvas;
+  const mono = panelFrame(c, HEX.crimson, "intro.swf");
+
+  c.strokeStyle = LINE;
+  c.lineWidth = 2;
+  c.beginPath();
+  c.roundRect(w * 0.06, h * 0.078, w * 0.88, h * 0.036, h * 0.018);
+  c.stroke();
+  c.fillStyle = LINE;
+  c.font = `500 ${Math.round(h * 0.019)}px ${mono}, monospace`;
+  c.textBaseline = "middle";
+  c.fillText("file:///C:/projects/intro.html", w * 0.09, h * 0.097);
+
+  c.textAlign = "center";
+  c.fillStyle = INK;
+  c.font = `600 ${Math.round(h * 0.022)}px ${mono}, monospace`;
+  c.fillText("LOADING… 72%", w / 2, h * 0.75);
+  bar(c, w * 0.25, h * 0.775, w * 0.5, h * 0.014, "rgba(140, 158, 204, 0.35)");
+  bar(c, w * 0.25, h * 0.775, w * 0.5 * 0.72, h * 0.014, HEX.gold);
+  c.strokeStyle = INK;
+  c.lineWidth = 2;
+  c.beginPath();
+  c.roundRect(w * 0.36, h * 0.84, w * 0.28, h * 0.05, 8);
+  c.stroke();
+  c.fillText("SKIP INTRO", w / 2, h * 0.866);
+  c.textAlign = "left";
+}
+
+function BrowserWindow({ state, small }: ObjectProps) {
+  const panel = useRef<THREE.Mesh>(null);
+  const { texture, geometry, material } = useMemo(() => {
+    const texture = panelTexture(780, 853);
+    return {
+      texture,
+      geometry: new THREE.PlaneGeometry(BROWSER.width, BROWSER.height),
+      material: panelMaterial(texture, [0.898, 0.471, 0.533]),
+    };
+  }, []);
+
+  useEffect(() => {
+    document.fonts.ready.then(() => {
+      const context = (texture.image as HTMLCanvasElement).getContext("2d");
+      if (context) drawBrowser(context);
+      texture.needsUpdate = true;
+    });
+    return () => [texture, geometry, material].forEach((item) => item.dispose());
+  }, [texture, geometry, material]);
+
+  useFrame((root) => {
+    const mesh = panel.current;
+    if (!mesh) return;
+    const s = state.current;
+    mesh.visible = s.browser > 0.001;
+    if (!mesh.visible) return;
+
+    // The window stays put while the reel moves in and out of it.
+    const slot = stateFor("harbor", !small);
+    const { width, height } = root.viewport;
+    const unit = Math.min(width, height);
+    const reveal = clamp01((s.browser - 0.25) / 0.65);
+    const settle = 1 - Math.pow(1 - reveal, 3);
+    const px = slot.x * width;
+    const py = slot.y * height - BROWSER.below * unit + Math.sin(root.clock.elapsedTime * 0.6) * unit * 0.005 * settle;
+    mesh.position.set(px, py, -0.12);
+    mesh.scale.setScalar(unit * (0.9 + 0.1 * settle));
+    const lookX = Math.max(-1, Math.min(1, (input.x - px) / unit)) * input.strength;
+    const lookY = Math.max(-1, Math.min(1, (input.y - py) / unit)) * input.strength;
+    mesh.rotation.set(-lookY * 0.12 * settle, lookX * 0.16 * settle, 0);
+    const { uniforms } = mesh.material as THREE.ShaderMaterial;
+    uniforms.uReveal.value = reveal;
+    uniforms.uMix.value = Math.min(1, reveal * 4);
+    uniforms.uTime.value = root.clock.elapsedTime;
+  });
+
+  return <mesh ref={panel} geometry={geometry} material={material} />;
 }
 
 // Two rep profiles compared stat by stat.
@@ -620,6 +702,7 @@ export default function StoryObjects({ state }: { state: RefObject<BadgeState> }
   );
   return (
     <>
+      <BrowserWindow state={state} small={small} />
       <Windows state={state} small={small} />
       <SalesApp state={state} small={small} />
       <Lens state={state} small={small} />

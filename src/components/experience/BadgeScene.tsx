@@ -12,13 +12,13 @@ import { HOVER_QUERY, input, isControl, toScreen } from "./interaction";
 // Every value is tweened by scroll; see keyframes.ts for each chapter's state.
 export type BadgeState = {
   code: number; // rings of code
-  vinyl: number; // vinyl grooves
-  coin: number; // gold coin
+  reel: number; // film reel
+  sketch: number; // blueprint sketch of the first sales app
   seal: number; // company seal
   work: number; // app screenshots
   shot: number; // which app (fractional while crossfading)
   label: number; // logo radius on the face; 0 hides it
-  harbor: number; // night harbor backdrop
+  browser: number; // 2000 browser window with a Flash intro
   windows: number; // 2005 app windows
   sales: number; // 2018 sales app page and head-to-head card
   lens: number; // 2021 particle lens
@@ -45,15 +45,16 @@ const TAU = Math.PI * 2;
 const RING_ROWS = 12;
 const THICKNESS = 0.045;
 const GOLD = new THREE.Color("#d4b06a");
-const RECORD_EDGE = new THREE.Color("#0b0c12");
+const REEL_EDGE = new THREE.Color("#7d8799");
 
+// 1997: what a self-taught developer saw all day, early HTML and chat-room help.
 const CODE_LINES = [
-  "<table bgcolor='#0b1326' width='100%'><tr><td align='center'>",
-  "function play(track) { deck.load(track); deck.cue(0); return deck.start(); }",
-  "SELECT title, bpm FROM crates WHERE crowd = 'ready' ORDER BY energy DESC;",
-  "for (var i = 0; i < setlist.length; i++) { mix(setlist[i], setlist[i + 1]); }",
+  "<html><head><title>My First Home Page</title></head><body bgcolor='#000080'>",
+  "<dave> how do i center a table?   <webhelp> try <table align='center'>",
+  "<a href='guestbook.cgi'>Sign my guestbook!</a>  <img src='under_construction.gif'>",
+  "*** dave has joined #webdesign   <coder> view the source, then break it",
   "#!/usr/bin/perl  print \"Content-type: text/html\\n\\n\";",
-  "const room = await read(crowd); if (room.energy < peak) next.drop();",
+  "document.write('Last updated: ' + document.lastModified);",
 ];
 
 const SEAL_TEXT = "DAVENTERTAINMENT INC  ·  ESTABLISHED 2016  ·  SOUND DESIGN & WEB DEVELOPMENT  ·  ";
@@ -86,6 +87,123 @@ function drawSealStrip(context: CanvasRenderingContext2D) {
   const repeats = Math.max(1, Math.round(width / textWidth));
   context.setTransform(width / (repeats * textWidth), 0, 0, 1, 0, 0);
   for (let i = 0; i < repeats; i++) context.fillText(SEAL_TEXT, i * textWidth, height / 2);
+}
+
+// 2010: the first sales app, sketched in chalk on blueprint paper. Laid out like
+// the finished 2018 page (logo slot, KPI tiles, leaderboard) so 2018 reads as the sketch made real.
+function drawSketch(c: CanvasRenderingContext2D) {
+  const size = c.canvas.width;
+  const mono = cssFont("--font-jetbrains-mono");
+  const chalk = "#e9e1cc";
+  const gold = "#d4b06a";
+  c.fillStyle = "#10244f";
+  c.fillRect(0, 0, size, size);
+  c.lineWidth = 1;
+  for (let i = 0; i <= size; i += 32) {
+    c.strokeStyle = i % 128 ? "rgba(109, 156, 240, 0.14)" : "rgba(109, 156, 240, 0.3)";
+    c.beginPath();
+    c.moveTo(i, 0);
+    c.lineTo(i, size);
+    c.moveTo(0, i);
+    c.lineTo(size, i);
+    c.stroke();
+  }
+
+  // Center the drawing on the disc.
+  c.translate(0, 64);
+
+  // Hand-drawn strokes: each line wobbles a little, deterministically.
+  let seed = 1;
+  const jitter = () => Math.sin(seed++ * 12.9898) * 2.4;
+  const line = (points: [number, number][], color = chalk, width = 5) => {
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.lineCap = c.lineJoin = "round";
+    c.beginPath();
+    points.forEach(([x, y], i) => {
+      for (let step = i ? 1 : 0; step <= (i ? 6 : 0); step++) {
+        const [px, py] = points[i - 1] ?? [x, y];
+        const t = i ? step / 6 : 1;
+        const fx = px + (x - px) * t + (step % 6 ? jitter() : 0);
+        const fy = py + (y - py) * t + (step % 6 ? jitter() : 0);
+        if (!i) c.moveTo(fx, fy);
+        else c.lineTo(fx, fy);
+      }
+    });
+    c.stroke();
+  };
+  const box = (x: number, y: number, w: number, h: number, color = chalk, width = 5) =>
+    line([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y - 2]], color, width);
+  const label = (text: string, x: number, y: number, color = chalk, px = 26, align: CanvasTextAlign = "left") => {
+    c.fillStyle = color;
+    c.font = `600 ${px}px ${mono}, monospace`;
+    c.textAlign = align;
+    c.textBaseline = "middle";
+    c.fillText(text, x, y);
+  };
+
+  label("SALES APP · v0.1", size / 2, 178, gold, 34, "center");
+  line([[352, 206], [672, 210]], gold, 4);
+
+  // Logo slot
+  c.setLineDash([16, 14]);
+  c.strokeStyle = chalk;
+  c.lineWidth = 5;
+  c.beginPath();
+  c.arc(size / 2, 300, 62, 0, Math.PI * 2);
+  c.stroke();
+  c.setLineDash([]);
+  label("LOGO", size / 2, 300, chalk, 22, "center");
+
+  // KPI tiles
+  ["CALLS", "DEALS", "$$$"].forEach((text, i) => {
+    const x = 214 + i * 206;
+    box(x, 396, 182, 104);
+    line([[x + 22, 432], [x + 22 + 70 + i * 22, 432]], i === 1 ? gold : chalk, 12);
+    label(text, x + 22, 472, chalk, 24);
+  });
+
+  // Leaderboard
+  label("LEADERBOARD", 214, 556, gold, 26);
+  [0, 1, 2].forEach((i) => {
+    const y = 606 + i * 64;
+    c.strokeStyle = i ? chalk : gold;
+    c.lineWidth = 5;
+    c.beginPath();
+    c.arc(240, y, 20, 0, Math.PI * 2);
+    c.stroke();
+    label(String(i + 1), 240, y + 1, i ? chalk : gold, 22, "center");
+    line([[282, y], [282 + 330 - i * 70, y + 2]]);
+  });
+
+  // The idea that made it stick: reps challenge each other
+  label("rep vs rep?", 726, 600, gold, 28, "center");
+  line([[700, 626], [676, 662], [652, 680]], gold, 4);
+  line([[652, 680], [668, 662]], gold, 4);
+  line([[652, 680], [674, 684]], gold, 4);
+}
+
+function useSketchTexture() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1024;
+    const map = new THREE.CanvasTexture(canvas);
+    map.minFilter = THREE.LinearMipmapLinearFilter;
+    map.anisotropy = 8;
+    return map;
+  }, []);
+
+  useEffect(() => {
+    const context = (texture.image as HTMLCanvasElement).getContext("2d");
+    document.fonts.ready.then(() => {
+      if (!context) return;
+      drawSketch(context);
+      texture.needsUpdate = true;
+    });
+    return () => texture.dispose();
+  }, [texture]);
+
+  return texture;
 }
 
 function useStripTexture(width: number, height: number, draw: (c: CanvasRenderingContext2D) => void) {
@@ -183,8 +301,6 @@ function Backdrop({ state }: Pick<SceneProps, "state">) {
   const material = useRef<THREE.ShaderMaterial>(null);
   const uniforms = useMemo(
     () => ({
-      uTime: { value: 0 },
-      uHarbor: { value: 0 },
       uPulse: { value: 0 },
       uAspect: { value: 1 },
       uBadge: { value: new THREE.Vector2(0.5, 0.5) },
@@ -192,12 +308,10 @@ function Backdrop({ state }: Pick<SceneProps, "state">) {
     []
   );
 
-  useFrame(({ clock, viewport }) => {
+  useFrame(({ viewport }) => {
     const shader = material.current;
     if (!shader) return;
-    const { harbor, seal, x, y } = state.current;
-    shader.uniforms.uTime.value = clock.elapsedTime;
-    shader.uniforms.uHarbor.value = harbor;
+    const { seal, x, y } = state.current;
     shader.uniforms.uPulse.value = seal;
     shader.uniforms.uAspect.value = viewport.aspect;
     shader.uniforms.uBadge.value.set(0.5 + x, 0.5 + y);
@@ -222,6 +336,7 @@ function Badge({ state, onReady }: SceneProps) {
   const gl = useThree((three) => three.gl);
   const logo = useLoader(THREE.TextureLoader, FACE_IMAGE);
   const code = useStripTexture(4096, 512, drawCodeStrip);
+  const sketch = useSketchTexture();
   const sealText = useStripTexture(4096, 128, drawSealStrip);
   const tilt = useRef<THREE.Group>(null);
   const spinner = useRef<THREE.Group>(null);
@@ -262,6 +377,7 @@ function Badge({ state, onReady }: SceneProps) {
     () => ({
       uLogo: { value: logo },
       uCode: { value: code },
+      uSketchMap: { value: sketch },
       uSealText: { value: sealText },
       uShot0: { value: null },
       uShot1: { value: null },
@@ -271,16 +387,15 @@ function Badge({ state, onReady }: SceneProps) {
       uShot: { value: 0 },
       uTime: { value: 0 },
       uCodeMix: { value: 0 },
-      uVinyl: { value: 0 },
-      uCoin: { value: 0 },
+      uReel: { value: 0 },
+      uSketch: { value: 0 },
       uSealMix: { value: 0 },
       uWork: { value: 0 },
       uLabel: { value: 1 },
       uSpin: { value: 0 },
-      uTilt: { value: 0 },
       uRows: { value: RING_ROWS },
     }),
-    [logo, code, sealText]
+    [logo, code, sketch, sealText]
   );
 
   useEffect(() => {
@@ -398,10 +513,10 @@ function Badge({ state, onReady }: SceneProps) {
     // Lean back with the scroll, like a sign catching the wind.
     m.lean += (Math.max(-1, Math.min(1, input.velocity * 0.35)) - m.lean) * (1 - Math.exp(-delta * 3));
 
-    // The record spins up with the vinyl state and settles upright when it reverses.
-    const record = s.vinyl * (1 - s.coin);
-    m.spin += delta * 1.9 * record;
-    if (record < 0.02) {
+    // The reel spins up like a projector and settles upright when it reverses.
+    const reel = s.reel * (1 - s.sketch);
+    m.spin += delta * 1.9 * reel;
+    if (reel < 0.02) {
       const upright = Math.round(m.spin / TAU) * TAU;
       m.spin += (upright - m.spin) * ease;
     }
@@ -410,7 +525,7 @@ function Badge({ state, onReady }: SceneProps) {
     const stamp = 1 - 0.16 * Math.sin(Math.PI * s.seal);
     const radius = (s.size * Math.min(viewport.width, viewport.height)) / 2;
     // Hold still while parked as the sales app's logo, so it sits square in the page.
-    const idle = (1 - record) * (1 - 0.85 * s.sales);
+    const idle = (1 - reel) * (1 - 0.85 * s.sales);
     m.hover += ((input.cursor.badge ? 1 : 0) - m.hover) * ease;
     const scale = radius * stamp * (0.72 + 0.28 * m.enter) * (1 + 0.045 * m.hover);
     group.position.set(s.x * viewport.width, s.y * viewport.height, 0);
@@ -423,27 +538,26 @@ function Badge({ state, onReady }: SceneProps) {
     const screen = toScreen(group.position.x, group.position.y, viewport);
     Object.assign(hit.current, { x: screen.x, y: screen.y, r: scale * screen.scale });
     spinGroup.rotation.z = -m.spin;
-    spinGroup.scale.z = 1 - 0.7 * record; // a coin is thick, a record is not
+    spinGroup.scale.z = 1 - 0.7 * reel; // a badge is thick, a reel is not
 
     const u = shader.uniforms;
     u.uTime.value = time;
     u.uCodeMix.value = s.code;
-    u.uVinyl.value = s.vinyl;
-    u.uCoin.value = s.coin;
+    u.uReel.value = s.reel;
+    u.uSketch.value = s.sketch;
     u.uSealMix.value = s.seal;
     u.uWork.value = s.work;
     u.uShot.value = s.shot;
     u.uLabel.value = s.label;
     u.uSpin.value = m.spin;
-    u.uTilt.value = group.rotation.y;
     shots.current.forEach((texture, i) => {
       if (!texture) return;
       u[`uShot${i}` as "uShot0"].value = texture;
       const image = texture.image as HTMLImageElement;
       u.uShotAspect.value.setComponent(i, image.width / image.height);
     });
-    edgeMaterial.color.lerpColors(GOLD, RECORD_EDGE, record);
-    edgeMaterial.roughness = 0.28 + 0.2 * record;
+    edgeMaterial.color.lerpColors(GOLD, REEL_EDGE, reel);
+    edgeMaterial.roughness = 0.28 + 0.12 * reel;
   });
 
   return (

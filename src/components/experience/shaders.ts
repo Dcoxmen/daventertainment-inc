@@ -36,13 +36,14 @@ const NOISE = /* glsl */ `
   }
 `;
 
-// One disc, many looks, layered in story order: rings of code, vinyl grooves,
-// a gold coin, the company seal, and app screenshots. The logo sits on top at
-// whatever size uLabel gives it.
+// One disc, many looks, layered in story order: rings of code, a film reel,
+// a blueprint sketch, the company seal, and app screenshots. The logo sits on
+// top at whatever size uLabel gives it.
 export const FACE_FRAGMENT = /* glsl */ `
   varying vec2 vUv;
   uniform sampler2D uLogo;
   uniform sampler2D uCode;
+  uniform sampler2D uSketchMap;
   uniform sampler2D uSealText;
   uniform sampler2D uShot0;
   uniform sampler2D uShot1;
@@ -52,17 +53,17 @@ export const FACE_FRAGMENT = /* glsl */ `
   uniform float uShot;
   uniform float uTime;
   uniform float uCodeMix;
-  uniform float uVinyl;
-  uniform float uCoin;
+  uniform float uReel;
+  uniform float uSketch;
   uniform float uSealMix;
   uniform float uWork;
   uniform float uLabel;
   uniform float uSpin;
-  uniform float uTilt;
   uniform float uRows;
 
   const float INNER = 0.36;
   const float OUTER = 0.96;
+  const float REEL_HOLES = 5.0;
 
   ${PALETTE}
   ${NOISE}
@@ -97,7 +98,7 @@ export const FACE_FRAGMENT = /* glsl */ `
     float ring = clamp((r - INNER) / (OUTER - INNER), 0.0, 0.9999);
     float row = floor(ring * uRows);
     float direction = mod(row, 2.0) * 2.0 - 1.0;
-    float drift = (0.012 + 0.03 * hash(row + 3.0)) * direction * (1.0 - uVinyl);
+    float drift = (0.012 + 0.03 * hash(row + 3.0)) * direction * (1.0 - uReel);
     float u = seamless(-angle / TAU + drift * uTime + hash(row));
     vec2 stripUv = vec2(u, ring);
     float ink = texture2D(uCode, stripUv).r;
@@ -110,31 +111,31 @@ export const FACE_FRAGMENT = /* glsl */ `
     vec3 codeColor = vec3(0.014, 0.03, 0.075);
     codeColor += inkColor * (ink * (0.62 + 1.1 * sweep) + glow * 0.5) * wipe;
 
-    // Vinyl grooves
-    float groovePhase = r * 380.0;
-    float grooveFade = 1.0 - smoothstep(0.25, 0.7, fwidth(groovePhase) / TAU);
-    float groove = 0.5 + 0.5 * sin(groovePhase);
-    float band = smoothstep(0.0, 0.012, abs(fract(ring * 5.0) - 0.5) - 0.012);
-    vec3 vinylColor = vec3(0.022, 0.024, 0.034) * (0.75 + 0.5 * groove * grooveFade) * (0.6 + 0.4 * band);
+    // Film reel: a brushed metal flange with round windows onto the wound film
     float worldAngle = angle + uSpin;
-    float sheen = pow(abs(cos(worldAngle - 0.9)), 26.0);
-    float warm = pow(abs(cos(worldAngle + 0.55)), 60.0);
-    vinylColor += vec3(0.62, 0.68, 0.86) * sheen * 0.3 * (0.6 + 0.4 * groove * grooveFade);
-    vinylColor += GOLD * warm * 0.22;
-    // The last of the code stays pressed into the grooves as the record arrives.
-    vinylColor += inkColor * ink * 0.05;
+    float brushed = noise(vec2(angle * 60.0, r * 3.0)) * 0.5 + noise(vec2(angle * 180.0, r * 9.0)) * 0.5;
+    float sheen = pow(abs(cos(worldAngle - 0.9)), 18.0);
+    vec3 reel = vec3(0.13, 0.15, 0.2) * (0.85 + 0.3 * brushed);
+    reel += vec3(0.55, 0.6, 0.72) * sheen * 0.35;
+    float sector = TAU / REEL_HOLES;
+    float holeAngle = (floor(angle / sector) + 0.5) * sector;
+    vec2 holeCenter = vec2(cos(holeAngle), sin(holeAngle)) * 0.62;
+    float window = 1.0 - smoothstep(0.205, 0.215, length(p - holeCenter));
+    float wound = step(0.3, r) * (1.0 - step(0.86, r));
+    vec3 film = vec3(0.07, 0.05, 0.04) * (0.75 + 0.25 * sin(r * 700.0));
+    film += GOLD * pow(abs(cos(worldAngle + 0.4)), 40.0) * 0.12 * wound;
+    film = mix(vec3(0.012, 0.02, 0.045), film, wound);
+    reel = mix(reel, film, window);
+    float lip = smoothstep(0.012, 0.0, abs(length(p - holeCenter) - 0.21)) * 0.6;
+    reel += vec3(0.5, 0.55, 0.65) * lip * 0.4;
+    reel += vec3(0.35, 0.38, 0.45) * smoothstep(0.91, 0.95, r) * 0.5;
 
-    vec3 color = mix(codeColor, vinylColor, uVinyl);
+    vec3 color = mix(codeColor, reel, uReel);
 
-    // Gold coin with a raised bead near the edge
-    float coinPhase = r * 520.0;
-    float coinFade = 1.0 - smoothstep(0.25, 0.7, fwidth(coinPhase) / TAU);
-    float shine = 0.5 + 0.5 * cos(angle * 2.0 - uTilt * 2.0 + 0.6);
-    vec3 coin = mix(vec3(0.42, 0.3, 0.13), vec3(0.96, 0.83, 0.55), 0.3 + 0.6 * shine);
-    coin *= 0.93 + 0.07 * (0.5 + 0.5 * sin(coinPhase)) * coinFade;
-    float bead = smoothstep(0.86, 0.87, r) * (1.0 - smoothstep(0.9, 0.91, r));
-    coin += vec3(0.22, 0.17, 0.08) * bead;
-    color = mix(color, coin, uCoin);
+    // Blueprint sketch of the first sales app (drawn in BadgeScene.tsx)
+    vec3 sketch = texture2D(uSketchMap, p * 0.5 + 0.5).rgb;
+    sketch *= 1.0 - 0.3 * smoothstep(0.75, 1.0, r);
+    color = mix(color, sketch, uSketch);
 
     // Company seal: navy center, crimson band with lettering, gold borders
     float sealBand = step(0.74, r);
@@ -156,109 +157,46 @@ export const FACE_FRAGMENT = /* glsl */ `
     shot *= 1.0 - 0.35 * smoothstep(0.7, 1.0, r);
     color = mix(color, shot, uWork);
 
-    // Logo, sized by uLabel; on the coin it reads as embossed gold
+    // Logo, sized by uLabel
     if (uLabel > 0.001) {
       vec4 logo = texture2D(uLogo, (p / uLabel) * 0.5 + 0.5);
       float inside = 1.0 - smoothstep(uLabel - 0.006, uLabel, r);
-      float lum = dot(logo.rgb, vec3(0.3, 0.59, 0.11));
-      vec3 embossed = mix(vec3(0.45, 0.33, 0.15), vec3(1.0, 0.88, 0.6), lum);
-      vec3 labelColor = mix(logo.rgb, embossed, uCoin * (1.0 - uSealMix));
+      vec3 labelColor = logo.rgb;
       float gloss = pow(max(0.0, 1.0 - abs(p.x * 0.7 + p.y * 0.7 + sin(uTime * 0.3) * 0.9)), 7.0);
       labelColor += gloss * 0.14 * (1.0 - uCodeMix);
       color = mix(color, labelColor, logo.a * inside);
     }
 
-    // Spindle hole
-    float hole = 1.0 - smoothstep(0.016, 0.02, r);
-    color = mix(color, vec3(0.01), hole * uVinyl * (1.0 - uCoin));
+    // Reel spindle: a hole with three key notches
+    float notch = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float a = float(i) * TAU / 3.0;
+      vec2 q = mat2(cos(a), sin(a), -sin(a), cos(a)) * p;
+      notch = max(notch, step(abs(q.x), 0.012) * step(q.y, 0.075) * step(0.0, q.y));
+    }
+    float spindle = max(1.0 - smoothstep(0.05, 0.055, r), notch);
+    color = mix(color, vec3(0.01, 0.015, 0.03), spindle * uReel);
 
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
-// Screen-space backdrop: a soft glow behind the badge that gives way to a night
-// harbor, plus a shockwave ring when the seal stamps.
+// Screen-space backdrop: a soft glow behind the badge, plus a shockwave ring
+// when the seal stamps.
 export const BACKDROP_FRAGMENT = /* glsl */ `
   varying vec2 vUv;
-  uniform float uTime;
-  uniform float uHarbor;
   uniform float uPulse;
   uniform float uAspect;
   uniform vec2 uBadge;
 
-  const float HORIZON = 0.6;
-  const int LIGHTS = 16;
-
   ${PALETTE}
-  ${NOISE}
-
-  vec3 lightColor(float i) {
-    float pick = hash(i + 7.0);
-    return pick < 0.6 ? GOLD : (pick < 0.82 ? CRIMSON : BLUE);
-  }
-
-  float lightX(float i) {
-    return (i + 0.5 + (hash(i) - 0.5) * 0.8) / float(LIGHTS);
-  }
-
-  vec3 harborScene(vec2 uv) {
-    // Sky
-    float above = max(uv.y - HORIZON, 0.0) / (1.0 - HORIZON);
-    vec3 sky = mix(vec3(0.17, 0.075, 0.13), vec3(0.018, 0.035, 0.09), pow(above, 0.45));
-    vec2 starGrid = uv * vec2(uAspect, 1.0) * 120.0;
-    vec2 starCell = floor(starGrid);
-    float starSpot = length(fract(starGrid) - 0.5 - (vec2(hash2(starCell + 1.0), hash2(starCell + 2.0)) - 0.5) * 0.6);
-    float star = step(0.975, hash2(starCell)) * smoothstep(0.1, 0.02, starSpot);
-    float twinkle = 0.55 + 0.45 * sin(uTime * 1.5 + hash2(starCell + 4.0) * 30.0);
-    sky += vec3(0.8, 0.85, 1.0) * star * twinkle * smoothstep(0.03, 0.4, above) * 0.5;
-
-    // Shoreline
-    float ridge = HORIZON + 0.012 + 0.03 * noise(vec2(uv.x * uAspect * 5.0, 2.0)) + 0.012 * noise(vec2(uv.x * uAspect * 19.0, 8.0));
-    float land = step(uv.y, ridge) * step(HORIZON, uv.y);
-    sky = mix(sky, vec3(0.012, 0.02, 0.05), land);
-
-    // Water
-    float depth = max(HORIZON - uv.y, 0.0);
-    float perspective = 1.0 / (depth + 0.035);
-    vec2 waterUv = vec2((uv.x - 0.5) * uAspect * perspective * 1.6, perspective * 2.4 + uTime * 0.55);
-    float ripple = noise(waterUv) * 0.65 + noise(waterUv * 2.3 + 5.0) * 0.35;
-    vec3 water = mix(vec3(0.05, 0.05, 0.11), vec3(0.008, 0.02, 0.055), smoothstep(0.0, 0.4, depth));
-    water += vec3(0.05, 0.08, 0.15) * pow(ripple, 3.0) * 0.8;
-
-    // Shoreline lights and their reflections
-    for (int n = 0; n < LIGHTS; n++) {
-      float i = float(n);
-      float x = lightX(i);
-      vec3 tint = lightColor(i);
-      float pulse = 0.75 + 0.25 * sin(uTime * (0.7 + hash(i + 2.0)) + i);
-
-      vec2 lamp = vec2((uv.x - x) * uAspect, uv.y - (HORIZON + 0.012));
-      sky += tint * exp(-dot(lamp, lamp) * 16000.0) * 1.3 * pulse;
-      sky += tint * exp(-dot(lamp, lamp) * 650.0) * 0.09 * pulse;
-
-      float sway = (ripple - 0.5) * (0.018 + depth * 0.2);
-      float dx = (uv.x - x + sway) * uAspect;
-      float width = 0.005 + depth * 0.05;
-      float streak = exp(-dx * dx / (width * width)) * exp(-depth * 4.2);
-      water += tint * streak * (0.3 + 1.0 * smoothstep(0.42, 0.72, ripple)) * pulse * 0.72;
-    }
-
-    // Glow the record casts on the water below it
-    vec2 below = vec2((uv.x - uBadge.x) * uAspect, (uv.y - uBadge.y + 0.2) * 3.2);
-    water += GOLD * exp(-dot(below, below) * 9.0) * smoothstep(0.36, 0.7, ripple) * 0.22;
-
-    return mix(sky, water, step(uv.y, HORIZON));
-  }
 
   void main() {
-    vec2 uv = vUv;
-    vec2 centered = (uv - uBadge) * vec2(uAspect, 1.0);
+    vec2 centered = (vUv - uBadge) * vec2(uAspect, 1.0);
     float distance2 = dot(centered, centered);
 
     vec3 color = vec3(0.024, 0.055, 0.125);
     color += GOLD * exp(-distance2 * 5.0) * 0.07 + BLUE * exp(-distance2 * 1.6) * 0.05;
-
-    if (uHarbor > 0.001) color = mix(color, harborScene(uv), uHarbor);
 
     float shock = sqrt(distance2) - uPulse * 0.9;
     color += GOLD * exp(-shock * shock * 260.0) * sin(3.14159 * uPulse) * 0.35;
@@ -267,7 +205,7 @@ export const BACKDROP_FRAGMENT = /* glsl */ `
   }
 `;
 
-// App windows that burst out of the record in 2005.
+// App windows that burst out of the reel in 2005.
 export const WINDOW_VERTEX = /* glsl */ `
   attribute float aTint;
   attribute float aSeed;
